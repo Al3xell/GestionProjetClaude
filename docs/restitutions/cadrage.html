@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadrage et direction artistique</title>
+<meta name="claude:search" content="Restitution du cadrage de Gestion Projet Claude, application locale de suivi de tickets mis à jour par des agents. On y lit les décisions prises, le style retenu avec ses couleurs et ses titres, l’architecture prévue, les treize pistes visuelles explorées et les prochaines étapes. Grands aplats orange, jaune et bleu.">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("../maquettes/assets/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("../maquettes/assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{color-scheme:light dark;--encre:#16171a;--texte:light-dark(#16171a,#f2f3f5);--fond:light-dark(#e9eaed,#141517);--surface:light-dark(#fff,#25272c);--trait:light-dark(#c3c6cd,#4a4d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--fond);color:var(--texte);font:400 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1392px;margin:auto;padding:24px;display:grid;gap:64px}
+h1,h2,h3{font-weight:750;letter-spacing:-.02em;text-wrap:balance}h1,h2{font-stretch:80%}
+h1{font-size:clamp(2.6rem,5.4vw,4.5rem);line-height:.94}h2{font-size:clamp(2rem,3.6vw,2.75rem);line-height:1;margin-bottom:22px}h3{font-size:1.3rem;line-height:1.15;letter-spacing:0}
+p{max-width:66ch}a{color:inherit;text-underline-offset:4px;text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+img{display:block;width:100%;height:auto;aspect-ratio:1440/900;border-radius:10px}
+.g{display:grid;gap:8px}.c{background:var(--c);color:var(--encre);border-radius:16px;padding:28px 32px}.c :focus-visible{outline-color:var(--encre)}.s{background:var(--surface);border-radius:16px;padding:22px 24px}
+.tete{grid-template-columns:5fr 7fr}.tete .c{display:flex;flex-direction:column;justify-content:space-between;gap:28px}.tete .s{padding:12px;display:grid;align-content:center}
+.b{display:inline-block;background:var(--encre);color:#fff;border-radius:99px;padding:12px 24px;font-weight:700;text-decoration:none}.b:hover{background:#3a3c42}
+.dec{grid-template-columns:repeat(3,minmax(0,1fr))}.dec p{margin-top:8px}
+.style{grid-template-columns:7fr 5fr}.teintes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.teintes div{background:var(--c);color:var(--encre);border-radius:12px;height:112px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650}.teintes span{font-weight:400;font-size:15px}
+.titre{font-stretch:80%;font-weight:750;font-size:clamp(2.6rem,5vw,4.25rem);line-height:.92;letter-spacing:-.02em;margin-bottom:18px}
+ul{padding-left:1.1em}li+li{margin-top:7px}
+.flux{grid-template-columns:repeat(4,minmax(0,1fr))}.flux p{margin-top:8px}
+.tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px;margin:0 0 36px}.tour.q{grid-template-columns:repeat(4,minmax(0,1fr))}.tour figcaption{margin-top:8px;font-size:16px}.tour a{display:block;border-radius:10px}.tour a:hover img{opacity:.86}.tours h3{margin-bottom:4px}.tours h3+p{margin-bottom:14px}
+.ok img{outline:4px solid var(--texte);outline-offset:3px}
+ol{list-style:none;padding:0;display:grid}ol li{display:grid;grid-template-columns:240px 1fr;gap:8px 28px;padding:16px 0;border-top:1px solid var(--trait);margin:0}ol b{font-weight:700}
+.att{grid-template-columns:repeat(2,minmax(0,1fr))}.att p{margin-top:8px}
+@media(max-width:960px){.tete,.style,.att{grid-template-columns:minmax(0,1fr)}.dec,.flux,.tour,.tour.q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:12px;gap:48px}.c{padding:22px 20px}.dec,.flux,.tour,.tour.q,ol li{grid-template-columns:minmax(0,1fr)}.teintes{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header class="g tete">
+ <div class="c" style="--c:#ff6b3d"><h1>Le cadrage et le style sont posés</h1><div><p>Gestion Projet Claude découvrira les projets Claude du PC, suivra leurs tickets et montrera ce qui attend une décision. L’application n’est pas encore codée.</p><p style="margin-top:22px"><a class="b" href="https://claude.ai/artifact/P6VnaLizEAFShYAed8wQmX">Essayer la maquette</a></p></div></div>
+ <div class="s"><picture><img id="vue" src="images/maquette-claire.png" alt="Maquette de l’accueil : cinq grands panneaux de couleur, un par ticket à traiter, et l’avancement de quatre projets"></picture></div>
+</header>
+
+<section><h2>Ce qui est décidé</h2><div class="g dec">
+ <div class="s"><h3>Tu gardes le dernier mot</h3><p>Les agents créent des tickets et les avancent jusqu’à « À valider ». Toi seul les passes en « Terminé ».</p></div>
+ <div class="s"><h3>L’accueil montre ce qui t’attend</h3><p>D’abord les tickets à valider et les agents bloqués, tous projets confondus. Ensuite l’avancement.</p></div>
+ <div class="s"><h3>Les tickets suivent le code</h3><p>Ils sont rangés dans chaque projet, pour le reprendre depuis un autre ordinateur.</p></div>
+ <div class="s"><h3>Un serveur central reste possible</h3><p>Le stockage est isolé du reste : on pourra le remplacer sans réécrire l’application.</p></div>
+ <div class="s"><h3>Une application web locale</h3><p>Elle s’ouvre dans le navigateur, en français, en thème clair ou sombre. On verra ensuite comment l’étendre.</p></div>
+ <div class="s"><h3>Cinq statuts</h3><p>À faire, En cours, Bloqué, À valider, Terminé.</p></div>
+</div></section>
+
+<section><h2>Le style retenu : Grands panneaux</h2><div class="g style">
+ <div class="c" style="--c:#ffc91f"><p class="titre">Un ticket, un panneau, une décision</p><ul><li>Le panneau choisi s’élargit et tu décides dedans, sans fenêtre.</li><li>La couleur désigne le projet. Le statut est toujours écrit.</li><li>La couleur pleine est réservée à ce qui t’attend.</li><li>Pas d’ombre, pas de dégradé, pas de décor thématique.</li><li>Chaque décision peut être annulée.</li></ul></div>
+ <div class="s"><h3 style="margin-bottom:14px">Une couleur par projet, dans cet ordre</h3><div class="teintes" id="teintes"></div><p style="margin-top:14px">Au-delà de huit projets, les couleurs se répètent : le nom reste donc toujours affiché. La police, Bricolage Grotesque, est embarquée dans l’application.</p></div>
+</div></section>
+
+<section><h2>Comment les agents mettront les tickets à jour</h2><div class="g flux">
+ <div class="c" style="--c:#58b4ff"><h3>Agent Claude</h3><p>Dans sa session, il liste, crée et avance ses tickets.</p></div>
+ <div class="c" style="--c:#58b4ff"><h3>Serveur MCP</h3><p>Il donne ces outils à l’agent, mais pas celui de terminer un ticket.</p></div>
+ <div class="c" style="--c:#58b4ff"><h3>Cœur</h3><p>Il applique les règles et refuse d’écraser une modification concurrente.</p></div>
+ <div class="c" style="--c:#58b4ff"><h3>Fichiers du projet</h3><p>Un fichier Markdown par ticket, dans le dossier <code>.tickets</code>.</p></div>
+</div><p style="margin-top:18px">L’interface web passe par le même cœur. La règle « toi seul termines » évite les erreurs, mais ce n’est pas une protection : un agent peut toujours modifier un fichier directement.</p></section>
+
+<section><h2>À faire ensuite</h2><ol>
+ <li><b>Découverte et stockage</b><span>Trouver les projets Claude du PC, lire et écrire leurs tickets.</span></li>
+ <li><b>Serveur MCP</b><span>Ouvrir les tickets aux agents.</span></li>
+ <li><b>Interface</b><span>Accueil, projet et ticket, d’après la maquette.</span></li>
+ <li><b>Synchronisation</b><span>Aider aux envois git, puis serveur central si besoin.</span></li>
+</ol></section>
+
+<section><h2>Ce qui dépend de toi</h2><div class="g att">
+ <div class="c" style="--c:#c9a2ff"><h3>Des dépôts distants</h3><p>FicsitOs et Gestion Projet Claude n’en ont pas, et AfficheMartine n’est pas sous git. Sans dépôt distant, un projet et ses tickets restent sur ce PC.</p></div>
+ <div class="c" style="--c:#c9a2ff"><h3>Le nom de l’application</h3><p>« Gestion Projet Claude » est provisoire.</p></div>
+</div></section>
+
+<section class="tours"><h2>Les treize pistes explorées</h2><div id="tours"></div><p>Tous les tickets visibles sur ces images sont fictifs.</p></section>
+</main>
+<script>{
+const el=i=>document.getElementById(i);
+el('teintes').innerHTML=[['Orange','ff6b3d'],['Jaune','ffc91f'],['Bleu','58b4ff'],['Lilas','c9a2ff'],['Vert','5fd08a'],['Rose','ff8fb8'],['Turquoise','3fd0c9'],['Citron','c5dc3c']].map(([n,h])=>`<div style="--c:#${h}">${n}<span>#${h}</span></div>`).join('');
+el('tours').innerHTML=[
+ ['Premier tirage','Tu as demandé autre chose.','',[['souche','Ticket à souche'],['panneau-routier','Panneau routier'],['tableau-sobre','Le classique, première version']]],
+ ['Deuxième tirage','Trop thématique, trop sage, et une disposition à revoir.','',[['etape','Étape du Tour'],['plateau','Plateau de jeu']]],
+ ['Troisième tirage','« J’aime Mur de couleur mais je sens que ce n’est pas encore au point. »','q',[['noir-blanc','Noir et blanc'],['mur','Mur de couleur'],['dense','Tout sur un écran'],['classique','Le classique, en colonnes']]],
+ ['Variations du mur','Tu as retenu Grands panneaux.','q',[['panneaux','Grands panneaux, retenu',1],['colonnes','Une colonne par projet'],['une-couleur','Une couleur à la fois'],['statuts','Une couleur par statut']]]
+].map(([t,p,q,l])=>`<h3>${t}</h3><p>${p}</p><div class="tour ${q}">${l.map(([f,n,ok])=>`<figure class="${ok?'ok':''}"><img src="images/${f}.png" alt="Accueil dans le style ${n}" loading="lazy"><figcaption>${ok?`<b>${n}</b>`:n}</figcaption></figure>`).join('')}</div>`).join('');
+const sombre=matchMedia('(prefers-color-scheme:dark)'),vue=()=>{const t=document.documentElement.dataset.theme;el('vue').src=`images/maquette-${(t?t=='dark':sombre.matches)?'sombre':'claire'}.png`};
+vue();sombre.addEventListener('change',vue);const mo=new MutationObserver(vue);mo.observe(document.documentElement,{attributeFilter:['data-theme']});
+}</script>
+</body>
+</html>

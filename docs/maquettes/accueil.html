@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ce qui m’attend, maquette</title>
+<title>Maquette de l’accueil</title>
+<meta name="claude:search" content="Maquette cliquable de l’écran d’accueil de Gestion Projet Claude, une application locale de suivi de tickets façon Jira. De grands panneaux de couleur montrent les tickets à valider ; on les ouvre, on les valide, on les renvoie ou on répond, puis on annule si besoin. Tickets fictifs, rien n’est enregistré.">
 <style>
 @font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("assets/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4}
 @font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
@@ -11,7 +12,8 @@
   --encre:#16171a;--texte:light-dark(#16171a,#f2f3f5);--fond:light-dark(#e9eaed,#141517);--surface:light-dark(#fff,#25272c);--piste:light-dark(#d9dbe0,#3a3d44);--bord:#7b7f87;
   --orange:#ff6b3d;--jaune:#ffc91f;--bleu:#58b4ff;--lilas:#c9a2ff;--vert:#5fd08a;--rose:#ff8fb8;--turquoise:#3fd0c9;--citron:#c5dc3c;
   --sortie:cubic-bezier(.2,.8,.2,1)}
-:root[data-theme=clair]{color-scheme:light}:root[data-theme=sombre]{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-choix=clair]{color-scheme:light}:root[data-choix=sombre]{color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 body{background:var(--fond);color:var(--texte);font:400 1rem/1.35 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;accent-color:var(--texte)}
 ::selection{background:var(--encre);color:#fff}
@@ -96,7 +98,7 @@ mur.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return
  const z=e.querySelector('textarea');if(!z.value.trim()){e.querySelector('.erreur').textContent='Écris un message pour que l’agent sache quoi faire.';return z.focus()}
  sortir(e,t.bloque?`Réponse envoyée pour ${t.id}`:`${t.id} renvoyé à l’agent`)});
 $('#avis button').addEventListener('click',()=>annuler());
-const th=$('#theme');th.addEventListener('change',()=>document.documentElement.dataset.theme=th.value);if(location.hash=='#sombre'||location.hash=='#clair'){th.value=location.hash.slice(1);document.documentElement.dataset.theme=th.value}
+const th=$('#theme');th.addEventListener('change',()=>document.documentElement.dataset.choix=th.value);if(location.hash=='#sombre'||location.hash=='#clair'){th.value=location.hash.slice(1);document.documentElement.dataset.choix=th.value}
 </script>
 </body>
 </html>

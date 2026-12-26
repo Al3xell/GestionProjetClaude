@@ -4,4 +4,10 @@ Application locale qui découvre les projets Claude du PC, trace leur travail en
 
 Projet en phase de cadrage, rien n'est encore installable. Voir la [vérité produit](PRODUCT.md), l'[architecture](docs/ARCHITECTURE.md) et la [direction artistique](DESIGN.md).
 
-Pour voir l'écran d'accueil prévu, ouvrir `docs/maquettes/accueil.html` dans un navigateur : la maquette est cliquable, ses tickets sont fictifs.
+
+## Designs et restitutions
+
+Ils se consultent en artefacts Claude ; leurs sources sont dans `docs/`.
+
+- [Maquette de l'accueil](https://claude.ai/artifact/P6VnaLizEAFShYAed8wQmX) : `docs/maquettes/`
+- [Cadrage et direction artistique](https://claude.ai/artifact/VakJnn6YkLjYfnCXQZ7rPX) : `docs/restitutions/`
