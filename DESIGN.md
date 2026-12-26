@@ -75,7 +75,7 @@ components:
 
 # Design System: Gestion Projet Claude
 
-Relevé sur la maquette `docs/artefact/maquette.html`, choisie par l'utilisateur sous le nom « Grands panneaux ». À relever de nouveau quand l'application existera.
+Issu de la maquette `docs/artefact/maquette.html`, choisie par l'utilisateur sous le nom « Grands panneaux », et appliqué dans `web/`.
 
 ## Overview
 
@@ -113,7 +113,7 @@ Attribuées dans cet ordre à la découverte, puis conservées pour chaque proje
 **Police unique :** Bricolage Grotesque, variable (graisse, largeur, taille optique), embarquée localement avec sa licence OFL.
 
 ### Hierarchy
-- **Display** : titre du panneau ouvert ; 3.25rem au-delà de 40 caractères, 2.75rem sur petit écran.
+- **Display** : titre du panneau ouvert ; 3.25rem au-delà de 40 caractères, 2.5rem au-delà de 60, 2.75rem sur petit écran.
 - **Headline** : titre d'un panneau fermé.
 - **Title** : nom de projet.
 - **Body** : tout le reste ; 1.125rem dans le panneau ouvert.
@@ -151,6 +151,12 @@ Après chaque décision, le ticket suivant s'ouvre et un avis propose « Annuler
 
 ### Fiche de projet
 Nom, tickets terminés sur total, barre de 44px, ticket en cours, prochain ticket, nombre restant.
+
+### Cartes, lignes et fiches
+Tableau : une colonne par statut ; seules les cartes « Bloqué » et « À valider » sont en couleur pleine. Partout ailleurs, une pastille de 14px et le nom désignent le projet. Les listes sont des lignes séparées d'un trait, les fiches et formulaires des surfaces à 16px.
+
+### Page d'un ticket
+En tête, le titre et la décision, en couleur pleine si le ticket attend l'utilisateur. Dessous, la demande et le journal, du plus récent au plus ancien.
 
 ### État vide
 « Plus rien ne t'attend », suivi de ce qui fera réapparaître des tickets.

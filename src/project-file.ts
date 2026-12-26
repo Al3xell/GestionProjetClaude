@@ -36,4 +36,13 @@ export function chooseKey(name: string, taken: Iterable<string>): string {
   throw new Error('aucune clé libre')
 }
 
+/** Identité à donner à un projet, ou celle qu'il a déjà. */
+export function identify(p: { name: string; project: ProjectFile | null; projectError: string | null }, taken: Set<string>, wantedKey?: string): ProjectFile {
+  if (p.projectError) throw new Error(`${PROJECT_FILE} illisible (${p.projectError})`)
+  if (wantedKey && !KEY_PATTERN.test(wantedKey)) throw new Error('la clé attend 2 à 5 lettres')
+  if (wantedKey && p.project && wantedKey !== p.project.key) throw new Error(`la clé ${p.project.key} sert déjà`)
+  if (wantedKey && !p.project && taken.has(wantedKey)) throw new Error(`la clé ${wantedKey} est déjà prise`)
+  return p.project ?? createProjectFile(wantedKey ?? chooseKey(p.name, taken), p.name)
+}
+
 export const createProjectFile = (key: string, name: string): ProjectFile => ({ schema: 1, id: randomUUID(), key, name })

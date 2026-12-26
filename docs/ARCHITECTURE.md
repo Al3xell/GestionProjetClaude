@@ -5,7 +5,7 @@ Le travail restant est dans les tickets : `npm run gpc -- tickets GES`.
 ```
 Agent Claude <-- MCP (stdio) --+
 Ligne de commande -------------+--> Tickets (règles) --> TicketStore --> fichiers du projet
-Navigateur <-- HTTP local -----+        (à venir)                  `--> serveur central (plus tard)
+Navigateur <-- HTTP local -----+                                   `--> serveur central (plus tard)
 ```
 
 | Module | Rôle |
@@ -17,6 +17,8 @@ Navigateur <-- HTTP local -----+        (à venir)                  `--> serveur
 | `src/file-store.ts` | stockage dans les fichiers du projet |
 | `src/mcp.ts` | outils des agents |
 | `src/cli.ts` | commandes de l'utilisateur |
+| `src/server.ts`, `src/web.ts` | serveur local de l'interface, et son lancement |
+| `web/` | l'interface, servie telle quelle |
 
 ## Stockage des tickets
 
@@ -46,8 +48,8 @@ Le cœur ne connaît que l'interface `TicketStore` (`src/tickets.ts`) : `list`, 
 `todo` À faire, `doing` En cours, `blocked` Bloqué, `review` À valider, `done` Terminé.
 
 - Un agent démarre, soumet ou bloque. Il ne peut soumettre qu'un ticket en cours, avec un compte rendu et ce qu'il faut contrôler.
-- Seul l'utilisateur termine un ticket, le renvoie ou répond à une question. Un ticket renvoyé repasse « À faire » avec son message.
-- Un ticket terminé ne se rouvre pas : on en crée un autre.
+- Seul l'utilisateur termine un ticket, le renvoie, répond à une question ou le clôt sans suite. Un ticket renvoyé repasse « À faire » avec son message. Cela libère aussi un ticket laissé « En cours » par une session fermée.
+- Une décision s'annule pendant deux minutes, si rien n'a suivi : elle disparaît du journal. Ensuite, un ticket terminé ne se rouvre pas : on en crée un autre.
 
 Le serveur MCP n'offre pas d'outil pour terminer, et le cœur le refuse à un agent. C'est un garde-fou de flux, pas une sécurité : un agent qui a accès au terminal pourrait modifier le fichier ou lancer la commande de validation. La règle commune le lui interdit.
 
@@ -76,6 +78,14 @@ Adopter un projet ajoute deux fichiers :
 - **L'adoption ne crée pas de `CLAUDE.md`** : Claude Code cesserait de lire `AGENTS.md`, seul fichier de consignes de DnDApp.
 - Aperçu par défaut. Rien n'est écrit si la règle a été modifiée à la main, vient d'ailleurs, ou passe par un lien symbolique.
 - Retirer la règle garde les tickets.
+
+## Interface
+
+- **Temps réel** : le serveur relit la date des fichiers `.tickets/` toutes les 1,2 s, seulement quand une page est ouverte, et prévient la page. Pas de surveillance de dossier : sous Windows, elle gênerait git.
+- **Décision sur la version affichée** : chaque action envoie la révision vue. Si un agent a écrit entre-temps, elle est refusée et la page montre la nouvelle version.
+- **Réservée à ce PC** : écoute sur 127.0.0.1, adresse et origine vérifiées, JSON exigé, politique de contenu stricte. Le texte des tickets est toujours échappé.
+- **Adoption** : seulement pour un projet trouvé par la découverte, après un aperçu.
+- Les couleurs des projets sont propres au PC, dans `data/couleurs.json`, hors de git.
 
 ## Serveur MCP
 

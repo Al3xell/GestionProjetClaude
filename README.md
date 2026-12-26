@@ -13,7 +13,11 @@ npm install
 claude mcp add --transport stdio --scope user tickets -- node --experimental-strip-types --disable-warning=ExperimentalWarning <chemin de ce dossier>/src/mcp.ts
 ```
 
+Ensuite, double-cliquer sur `Lancer.cmd` (ou `npm start`) : l'interface s'ouvre sur http://127.0.0.1:4680. Elle s'arrête quand on ferme la fenêtre de commande. `GPC_PORT` change le port.
+
 Le serveur MCP est installé une fois pour tous les projets. Redémarrer les sessions Claude Code ouvertes. À refaire sur chaque PC.
+
+Tout se fait aussi en ligne de commande :
 
 ```bash
 npm run gpc -- decouvrir                       # liste les projets Claude du PC

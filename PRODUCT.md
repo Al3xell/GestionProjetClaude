@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Web local, choisi par l'utilisateur, extensible plus tard. Délégué : Node 22, TypeScript, interface React servie sur localhost, serveur MCP pour les agents.
+Web local, choisi par l'utilisateur, extensible plus tard. Délégué : Node 22, TypeScript, interface en JavaScript sans bibliothèque ni étape de construction, servie sur ce PC, serveur MCP pour les agents.
 
 ## Users
 
@@ -33,7 +33,7 @@ Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne
 - Découverte automatique des projets Claude du PC.
 - Une règle unique, identique dans tous les projets, sans option ni exception : les tickets sont le seul suivi du travail, et chaque projet s'y adapte même si cela change ses habitudes. Un ancien suivi est repris en tickets.
 - Tickets stockés dans chaque projet, versionnés avec son code. Le passage à un serveur central doit rester possible sans réécrire l'application.
-- Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé ».
+- Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé », ou les clôt sans suite.
 - Premier écran : ce qui attend l'utilisateur (tickets à valider, agents bloqués) tous projets confondus, puis l'avancement par projet.
 - Statuts : À faire, En cours, Bloqué, À valider, Terminé.
 - Interface en français, en thème clair et sombre selon le réglage du système, modifiable à la main.

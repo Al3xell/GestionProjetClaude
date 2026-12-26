@@ -7,6 +7,7 @@
     "node": ">=22.6"
   },
   "scripts": {
+    "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/web.ts --ouvrir",
     "gpc": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/cli.ts",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
     "typecheck": "tsc"

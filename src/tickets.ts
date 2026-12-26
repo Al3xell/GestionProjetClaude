@@ -24,6 +24,10 @@ export interface TicketStore {
 }
 export class ConflictError extends Error {}
 export class RuleError extends Error {}
+/** L'utilisateur décide sur une version du ticket qui n'est plus la dernière. */
+export class StaleError extends RuleError {}
+
+export const UNDO_MS = 120_000
 
 const TEXT_MAX = 20_000
 function text(value: string, name: string, max = TEXT_MAX): string {
@@ -76,7 +80,7 @@ export class Tickets {
     return this.move(t, 'blocked', text(question, 'question'))
   })
   comment = (id: string, message: string) => this.change(id, t => this.note(t, text(message, 'message'), null))
-  edit = (id: string, patch: { title?: string | undefined; description?: string | undefined; priority?: Priority | undefined }) => this.change(id, t => {
+  edit = (id: string, patch: { title?: string | undefined; description?: string | undefined; priority?: Priority | undefined }, seen?: string) => this.change(id, t => {
     this.open(t)
     const next = {
       ...t, title: patch.title === undefined ? t.title : title(patch.title), priority: patch.priority ?? t.priority,
@@ -85,19 +89,33 @@ export class Tickets {
     const changed = [next.title !== t.title && 'titre', next.description !== t.description && 'description', next.priority !== t.priority && 'priorité'].filter(Boolean)
     if (!changed.length) throw new RuleError('aucun changement')
     return this.note(next, `Modifié : ${changed.join(', ')}`, null)
-  })
-  /** Réservé à l'utilisateur : un agent ne valide jamais son propre travail. */
-  approve = (id: string) => this.change(id, t => {
+  }, seen)
+  /** Réservé à l'utilisateur : un agent ne valide jamais son propre travail. `seen` : révision qu'il avait sous les yeux. */
+  approve = (id: string, seen?: string) => this.change(id, t => {
     this.humanOnly()
     if (t.status !== 'review') throw new RuleError(`${t.id} est « ${STATUS_LABELS[t.status]} », pas « À valider »`)
     return this.move(t, 'done', '')
-  })
-  /** Renvoie un travail à corriger, ou répond à une question. */
-  sendBack = (id: string, message: string) => this.change(id, t => {
+  }, seen)
+  /** Renvoie un travail à corriger, répond à une question, ou libère un ticket laissé en cours. */
+  sendBack = (id: string, message: string, seen?: string) => this.change(id, t => {
     this.humanOnly()
-    if (t.status !== 'review' && t.status !== 'blocked') throw new RuleError(`${t.id} n'attend pas de réponse`)
+    if (t.status === 'todo' || t.status === 'done') throw new RuleError(`${t.id} n'attend pas de réponse`)
     return this.move(t, 'todo', text(message, 'message'))
-  })
+  }, seen)
+  /** Termine un ticket qui n'a plus lieu d'être. */
+  close = (id: string, reason: string, seen?: string) => this.change(id, t => {
+    this.humanOnly()
+    this.open(t)
+    return this.move(t, 'done', `Clos sans suite : ${text(reason, 'raison')}`)
+  }, seen)
+  /** Efface la décision que l'utilisateur vient de prendre, tant que rien n'a suivi. */
+  undo = (id: string, seen?: string) => this.change(id, t => {
+    this.humanOnly()
+    const last = t.journal.at(-1), journal = t.journal.slice(0, -1), previous = journal.findLast(e => e.status)
+    if (last?.by !== 'human' || !last.status || !previous?.status) throw new RuleError(`${t.id} : aucune décision à annuler`)
+    if (Date.now() - Date.parse(last.at) > UNDO_MS) throw new RuleError(`${t.id} : trop tard pour annuler`)
+    return { ...t, status: previous.status, updated: journal.at(-1)!.at, journal }
+  }, seen)
 
   private humanOnly() { if (this.author !== 'human') throw new RuleError("réservé à l'utilisateur") }
   private open(t: Ticket) { if (t.status === 'done') throw new RuleError(`${t.id} est terminé : créer un nouveau ticket`) }
@@ -107,9 +125,10 @@ export class Tickets {
     return { ...t, updated: at, journal: [...t.journal, { at, by: this.author, status, message }] }
   }
   /** Relit et réapplique la règle si un autre agent a écrit entre-temps. */
-  private async change(id: string, apply: (t: Ticket) => TicketData): Promise<Ticket> {
+  private async change(id: string, apply: (t: Ticket) => TicketData, seen?: string): Promise<Ticket> {
     for (let attempt = 0; ; attempt++) {
       const ticket = await this.get(id)
+      if (seen && ticket.revision !== seen) throw new StaleError(`${ticket.id} vient de changer : relis-le avant de décider`)
       try { return await this.store.update(ticket.id, apply(ticket), ticket.revision) } catch (e) {
         if (!(e instanceof ConflictError) || attempt >= 20) throw e
       }

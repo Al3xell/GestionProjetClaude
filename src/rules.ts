@@ -39,7 +39,7 @@ export const RULE_CONTENT = `<!-- gestion-projet-claude sha256:${hash(BODY)} -->
 export type FileState = 'absent' | 'unchanged' | 'outdated' | 'edited' | 'foreign'
 export interface AdoptionPlan { state: FileState; warnings: string[] }
 
-async function ruleState(root: string): Promise<FileState> {
+export async function ruleState(root: string): Promise<FileState> {
   await refuseSymlinks(root, ['.tickets', PROJECT_FILE, '.claude', '.claude/rules', RULE_FILE])
   let current: string
   try { current = lf(await readFile(join(root, RULE_FILE), 'utf8')) } catch (e) { if (errorCode(e) === 'ENOENT') return 'absent'; throw e }

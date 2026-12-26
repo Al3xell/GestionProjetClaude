@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util'
 import { resolve } from 'node:path'
 import { discoverProjects, type DiscoveredProject } from './discovery.ts'
 import { FileTicketStore } from './file-store.ts'
-import { KEY_PATTERN, PROJECT_FILE, chooseKey, createProjectFile } from './project-file.ts'
+import { KEY_PATTERN, PROJECT_FILE, identify } from './project-file.ts'
 import { RULE_CONTENT, RULE_FILE, adopt, planAdoption, release, type FileState } from './rules.ts'
 import { STATUSES, STATUS_LABELS, Tickets } from './tickets.ts'
 
@@ -52,10 +52,7 @@ async function adoptAll(projects: DiscoveredProject[], targets: DiscoveredProjec
   for (const p of targets) {
     console.log(`\n${p.name}  ${p.path}`)
     try {
-      if (p.projectError) throw new Error(`${PROJECT_FILE} illisible (${p.projectError})`)
-      if (wantedKey && p.project && wantedKey !== p.project.key) throw new Error(`la clé ${p.project.key} sert déjà`)
-      if (wantedKey && !p.project && taken.has(wantedKey)) throw new Error(`la clé ${wantedKey} est déjà prise`)
-      const project = p.project ?? createProjectFile(wantedKey ?? chooseKey(p.name, taken), p.name)
+      const project = identify(p, taken, wantedKey)
       taken.add(project.key)
       const migration = !p.project && p.trackers.length > 0
       const { plan, migration: ticket } = write ? await adopt(p.path, project, p.trackers) : { plan: await planAdoption(p.path), migration: null }

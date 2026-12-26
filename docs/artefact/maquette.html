@@ -36,7 +36,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h2,h3{text-wrap:balance}
 .t h2{font-size:1.875rem;font-weight:750;font-stretch:80%;letter-spacing:-.02em;line-height:1.02;overflow-wrap:break-word}
 .t.ouvert h2{font-size:4.25rem;line-height:.92}.t.ouvert.long h2{font-size:3.25rem}
-.t h2 button{all:unset;cursor:pointer}.t h2 button::after{content:"";position:absolute;inset:0;border-radius:16px}
+.t h2 button{all:unset;cursor:pointer}.t:not(.ouvert) h2 button::after{content:"";position:absolute;inset:0;border-radius:16px}
 .t h2 button:focus-visible::after{outline:3px solid var(--encre);outline-offset:-8px}
 .t:not(.ouvert):hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 .statut{font-weight:600}.t:not(.ouvert) .detail,.ouvert .statut{display:none}

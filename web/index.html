@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion Projet Claude</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='18' height='32' rx='4' fill='%23ff6b3d'/%3E%3Crect x='20' width='12' height='32' rx='4' fill='%23ffc91f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<nav aria-label="Navigation principale"><strong>Gestion Projet Claude</strong>
+<a href="#attente">Ce qui m’attend</a><a href="#tableau">Tableau</a><a href="#tickets">Tous les tickets</a><a href="#agents">Agents</a><a href="#projets">Projets</a>
+<div class="outils"><input type="search" id="recherche" placeholder="Rechercher un ticket" aria-label="Rechercher un ticket"><select id="theme" aria-label="Thème"><option value="">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select><a class="b plein" href="#nouveau">Nouveau ticket</a></div></nav>
+<p id="panne" role="alert" hidden>L’application est arrêtée. Relance <code>Lancer.cmd</code> : cette page se reconnectera seule.</p>
+<main tabindex="-1"><p>Recherche des projets…</p></main>
+<div id="avis" role="status" hidden><span></span><button class="b" type="button">Annuler</button></div>
+</body>
+</html>

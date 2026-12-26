@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestion Projet Claude</title>
-<meta name="claude:search" content="Dossier de Gestion Projet Claude, application locale de suivi de tickets mis à jour par des agents, façon Jira. Cinq pages : vue d’ensemble, maquette cliquable de l’accueil, style et pistes explorées, règle commune à tous les projets, architecture. Grands aplats orange, jaune, vert et bleu.">
+<meta name="claude:search" content="Dossier de Gestion Projet Claude, application locale de suivi de tickets mis à jour par des agents, façon Jira. Six pages : vue d’ensemble, captures de l’application, maquette cliquable de l’accueil, style et pistes explorées, règle commune à tous les projets, architecture. Grands aplats orange, jaune, vert et bleu.">
 <style>
 @font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("fonts/bricolage-grotesque-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
@@ -36,16 +36,17 @@ ol b{overflow-wrap:anywhere}
 nav{max-width:1392px;margin:auto;padding:14px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}nav strong{font-weight:750;margin-right:18px}nav a{padding:10px 14px;border-radius:99px;text-decoration:none}nav a:hover{background:var(--trait)}nav a[aria-current]{background:var(--texte);color:var(--fond);font-weight:700}
 .vue{display:grid;gap:64px}.vue[hidden]{display:none}h1.p{font-size:clamp(2.4rem,4.6vw,3.75rem);line-height:.96;margin-bottom:22px}
 iframe{display:block;width:100%;height:max(720px,calc(100vh - 110px));border:2px solid var(--trait);border-radius:16px;margin-top:22px;background:var(--surface)}
+.ecran{margin:24px 0 32px}.ecran img{display:block;width:100%;height:auto;border-radius:16px;border:2px solid var(--trait)}.ecran figcaption{margin-top:10px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}.regle{font:inherit;max-width:78ch}.fichier{font:15px/1.5 ui-monospace,Consolas,monospace}
 @media(max-width:600px){nav{padding:12px 12px 0;gap:2px}nav strong{width:100%}nav a{padding:10px 12px}.vue{gap:48px}iframe{border-radius:12px}}
 </style>
 </head>
 <body>
-<nav aria-label="Pages"><strong>Gestion Projet Claude</strong><a href="#apercu">Vue d’ensemble</a><a href="#maquette">Maquette</a><a href="#style">Style</a><a href="#regle">Règle commune</a><a href="#architecture">Architecture</a></nav>
+<nav aria-label="Pages"><strong>Gestion Projet Claude</strong><a href="#apercu">Vue d’ensemble</a><a href="#application">Application</a><a href="#maquette">Maquette</a><a href="#style">Style</a><a href="#regle">Règle commune</a><a href="#architecture">Architecture</a></nav>
 <main>
 <div class="vue" id="page-apercu">
 <header class="g tete">
- <div class="c" style="--c:#ff6b3d"><h1>Le cadrage et le style sont posés</h1><div><p>Gestion Projet Claude trouve les projets Claude du PC, suit leurs tickets et montre ce qui attend une décision. Les agents mettent déjà leurs tickets à jour ; l’interface reste à coder.</p><p style="margin-top:22px"><a class="b" href="#maquette">Essayer la maquette</a></p></div></div>
+ <div class="c" style="--c:#ff6b3d"><h1>L’application fonctionne</h1><div><p>Gestion Projet Claude trouve les projets Claude du PC, suit leurs tickets et montre ce qui attend une décision. Les agents mettent leurs tickets à jour, et l’interface fonctionne.</p><p style="margin-top:22px"><a class="b" href="#maquette">Essayer la maquette</a></p></div></div>
  <div class="s"><picture><img id="vue" src="images/maquette-claire.png" alt="Maquette de l’accueil : cinq grands panneaux de couleur, un par ticket à traiter, et l’avancement de quatre projets"></picture></div>
 </header>
 
@@ -59,8 +60,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}.regle{font:inherit;max-width:78
 </div></section>
 
 <section><h2>À faire ensuite</h2><ol>
- <li><b>GES-3VG6</b><span>Construire l’accueil de l’interface web, d’après la maquette.</span></li>
- <li><b>GES-BY5M</b><span>Construire les pages Tableau, Tous les tickets et Agents.</span></li>
  <li><b>GES-SKJA</b><span>Aider à synchroniser les tickets entre deux PC.</span></li>
 </ol><p style="margin-top:14px">Liste du 26 décembre 2026. L’état à jour est dans les tickets.</p></section>
 
@@ -68,6 +67,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}.regle{font:inherit;max-width:78
  <div class="c" style="--c:#c9a2ff"><h3>Des dépôts distants</h3><p>FicsitOs et Gestion Projet Claude n’en ont pas, et AfficheMartine n’est pas sous git. Sans dépôt distant, un projet et ses tickets restent sur ce PC.</p></div>
  <div class="c" style="--c:#c9a2ff"><h3>Le nom de l’application</h3><p>« Gestion Projet Claude » est provisoire.</p></div>
 </div></section>
+</div>
+
+<div class="vue" id="page-application">
+<section><h1 class="p">L’interface, sans ligne de commande</h1><p>Un double clic sur <code>Lancer.cmd</code> l’ouvre dans le navigateur. Captures de l’application, avec des tickets fictifs.</p>
+<figure class="ecran"><img src="images/app-attente.png" width="1440" height="900" alt="Accueil : un grand panneau orange ouvert, trois panneaux fermés, puis l’avancement de quatre projets"><figcaption><b>Ce qui m’attend.</b> Valider, renvoyer, répondre, puis annuler si besoin. Un ticket rendu par un agent apparaît sans recharger.</figcaption></figure>
+<figure class="ecran"><img loading="lazy" src="images/app-tableau.png" width="1440" height="900" alt="Tableau à cinq colonnes, seules les cartes à valider sont en couleur"><figcaption><b>Tableau.</b> Une colonne par statut. La couleur pleine signale ce qui t’attend.</figcaption></figure>
+<figure class="ecran"><img loading="lazy" src="images/app-ticket.png" width="1440" height="900" alt="Page d’un ticket : décision en tête, demande et journal dessous"><figcaption><b>Un ticket.</b> Le travail rendu, la demande et tout le journal. On peut le modifier, l’annoter ou le clore sans suite.</figcaption></figure>
+<figure class="ecran"><img loading="lazy" src="images/app-sombre.png" width="1440" height="900" alt="Accueil en thème sombre"><figcaption><b>Thème sombre.</b> Les couleurs des projets ne changent pas.</figcaption></figure></section>
+<section><h2>Les autres pages</h2><ol>
+ <li><b>Tous les tickets</b><span>Recherche, et filtres par projet et par statut.</span></li>
+ <li><b>Agents</b><span>Les tickets en cours et l’activité récente. On peut libérer un ticket dont la session a été fermée.</span></li>
+ <li><b>Projets</b><span>Suivre un nouveau projet après un aperçu, et voir ceux qui n’ont pas de dépôt distant.</span></li>
+ <li><b>Nouveau ticket</b><span>Créer une demande, puis la copier pour un agent.</span></li>
+</ol></section>
 </div>
 
 <div class="vue" id="page-maquette">
@@ -123,7 +136,7 @@ Les tickets de `.tickets/` sont le seul suivi du travail de ce projet. Cette rè
  <div class="c" style="--c:#58b4ff"><h3>Serveur MCP</h3><p>Il donne ces outils à l’agent, mais pas celui de terminer un ticket.</p></div>
  <div class="c" style="--c:#58b4ff"><h3>Cœur</h3><p>Il applique les règles et refuse d’écraser une modification concurrente.</p></div>
  <div class="c" style="--c:#58b4ff"><h3>Fichiers du projet</h3><p>Un fichier Markdown par ticket, dans le dossier <code>.tickets</code>.</p></div>
-</div><p style="margin-top:18px">L’interface web passera par le même cœur. La règle « toi seul termines » évite les erreurs, mais ce n’est pas une protection : un agent peut toujours modifier un fichier directement.</p></section>
+</div><p style="margin-top:18px">L’interface web passe par le même cœur. La règle « toi seul termines » évite les erreurs, mais ce n’est pas une protection : un agent peut toujours modifier un fichier directement.</p></section>
 
 <section><h2>Un ticket est un fichier lisible</h2><div class="g style"><div class="s"><pre class="fichier">---
 id: "GES-3VG6"
