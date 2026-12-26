@@ -7,7 +7,7 @@ const RANG = { high: 0, normal: 1, low: 2 }
 const REGLES = { absent: 'règle absente', unchanged: 'règle à jour', outdated: 'règle à mettre à jour', edited: 'règle modifiée à la main', foreign: 'un autre fichier occupe la place de la règle' }
 
 const $ = s => document.querySelector(s), page = $('main')
-let projets = [], tickets = [], charge = false
+let projets = [], masques = [], tickets = [], charge = false, version = null
 let ouvert = null            // panneau ouvert sur l'accueil
 const modes = {}             // ticket → saisie en cours : renvoyer, clore, noter, modifier
 const brouillons = {}        // champ → texte tapé, gardé quand la page se redessine
@@ -24,11 +24,17 @@ async function api(chemin, corps) {
   if (!r.ok) throw new Error(v.error.charAt(0).toUpperCase() + v.error.slice(1) + '.')
   return v
 }
-let lecture = 0
+let lecture = 0, affichee = 0
 async function charger() {
   const n = ++lecture, v = await api('/api/state')
-  if (n !== lecture) return
-  projets = v.projects
+  if (n < affichee) return // une lecture plus récente est déjà affichée
+  affichee = n
+  // Interface mise à jour : recharger, sauf si un texte est en cours de saisie.
+  if (version && version !== v.version && !Object.keys(brouillons).length) return location.reload()
+  version ??= v.version
+  projets = v.projects.filter(p => !p.hidden)
+  masques = v.projects.filter(p => p.hidden)
+  if (!projets.some(p => p.id === filtre.projet)) filtre.projet = ''
   tickets = projets.flatMap(p => p.tickets.map(t => Object.assign(t, { p })))
   charge = true
   dessiner()
@@ -126,10 +132,10 @@ function pageProjets() {
     const plan = plans[p.path], peut = !p.error && ['absent', 'outdated'].includes(p.rule), id = `cle-${p.path}`
     const adoption = plan ? `<form data-f="adopter" data-id="${esc(p.path)}"><p>Seront écrits dans le projet : ${p.id ? '' : '<code>.tickets/project.json</code> et '}<code>.claude/rules/gestion-projet.md</code>.${!p.id && p.trackers.length ? ` Un ticket demandera à un agent de reprendre ${p.trackers.map(x => `<code>${esc(x)}</code>`).join(', ')}.` : ''}</p>${plan.warnings.map(w => `<p>${esc(w)}.</p>`).join('')}${p.id ? '' : `<label for="${esc(id)}">Clé des tickets, 2 à 5 lettres</label><input id="${esc(id)}" maxlength="5" value="${champ(id, plan.key)}">`}${erreur(p.path)}<div class="actions"><button class="b plein">${p.id ? 'Mettre la règle à jour' : 'Suivre ce projet'}</button>${bouton('sans-plan', 'Retour', p.path)}</div></form>`
       : `${erreur(p.path)}${peut || !p.id && !p.error && p.rule === 'unchanged' ? bouton('plan', p.id ? 'Mettre la règle à jour' : 'Suivre ce projet', p.path) : ''}`
-    return `<article class="fiche">${p.id ? nom(p) : ''}<h3>${p.id ? `<button type="button" data-a="projet" data-id="${p.id}">Tickets ${esc(p.key)}</button>` : esc(p.name)}</h3><p>${p.id ? pluriel(p.tickets.length, 'ticket', 'tickets') + ', ' + REGLES[p.rule] : p.error ? `Identité illisible : ${esc(p.error)}` : 'Pas encore suivi'}</p><p>${git(p)}</p><p class="chemin">${esc(p.path)}</p><p>Dernière session : ${p.lastSession ? age(p.lastSession) : 'aucune sur ce PC'}</p>${adoption}</article>`
+    return `<article class="fiche">${p.id ? nom(p) : ''}<h3>${p.id ? `<button type="button" data-a="projet" data-id="${p.id}">Tickets ${esc(p.key)}</button>` : esc(p.name)}</h3><p>${p.id ? pluriel(p.tickets.length, 'ticket', 'tickets') + ', ' + REGLES[p.rule] : p.error ? `Identité illisible : ${esc(p.error)}` : 'Pas encore suivi'}</p><p>${git(p)}</p><p class="chemin">${esc(p.path)}</p><p>Dernière session : ${p.lastSession ? age(p.lastSession) : 'aucune sur ce PC'}</p>${adoption}${plan ? '' : bouton('masquer', 'Masquer', p.path)}</article>`
   }
   const nouveaux = projets.filter(p => !p.id)
-  return `<header><h1>Projets</h1><div class="filtres">${bouton('decouvrir', 'Chercher de nouveaux projets', '')}</div></header>${erreur('decouvrir')}${nouveaux.length ? `<h2>À suivre</h2><div class="grille">${nouveaux.map(fiche).join('')}</div><h2>Suivis</h2>` : ''}<div class="grille">${suivis().map(fiche).join('')}</div>`
+  return `<header><h1>Projets</h1><div class="filtres">${bouton('decouvrir', 'Chercher de nouveaux projets', '')}</div></header>${erreur('decouvrir')}${nouveaux.length ? `<h2>À suivre</h2><div class="grille">${nouveaux.map(fiche).join('')}</div><h2>Suivis</h2>` : ''}<div class="grille">${suivis().map(fiche).join('') || '<p>Aucun projet affiché.</p>'}</div>${masques.length ? `<h2>Masqués</h2><p>Absents des autres pages. Leurs dossiers et leurs tickets ne changent pas.</p><ul class="lignes masques">${masques.map(p => `<li><b>${esc(p.name)}</b><span class="chemin">${esc(p.path)}</span>${bouton('afficher', 'Réafficher', p.path)}</li>`).join('')}</ul>` : ''}`
 }
 
 const formulaire = (prefixe, t) => `<label for="${prefixe}-titre">Titre</label><input id="${prefixe}-titre" maxlength="120" value="${champ(`${prefixe}-titre`, t?.title)}">
@@ -205,7 +211,7 @@ function avis(texte, retour) {
 }
 $('#avis button').addEventListener('click', async () => {
   $('#avis').hidden = true
-  try { const id = await annuler(); await charger(); if (route()[0] === 'attente') { ouvrir(id); viser(`[data-a=ouvrir][data-id="${id}"]`) } } catch (e) { avis(e.message) }
+  try { const id = await annuler(); await charger(); if (id && route()[0] === 'attente') { ouvrir(id); viser(`[data-a=ouvrir][data-id="${id}"]`) } } catch (e) { avis(e.message) }
 })
 
 /** Envoie une décision, propose de l'annuler, et passe au ticket suivant sur l'accueil. */
@@ -245,7 +251,13 @@ page.addEventListener('click', v => {
   if (a === 'projet') { filtre.projet = id; filtre.statut = 'ouverts'; filtre.q = $('#recherche').value = ''; location.hash = '#tickets'; return }
   if (a === 'statut') { filtre.statut = id; if (route()[0] === 'tickets') dessiner(); else location.hash = '#tickets'; return }
   if (a === 'copier') return tenter(id, async () => { await navigator.clipboard.writeText(`Traite le ticket ${id}.`); avis(`Demande copiée : à coller dans une session Claude ouverte dans ${t.p.name}`) })
-  if (a === 'decouvrir') return tenter('decouvrir', async () => { b.disabled = true; b.textContent = 'Recherche…'; await api('/api/discover', {}); dernier = ''; await charger(); avis(pluriel(projets.length, 'projet trouvé', 'projets trouvés')) })
+  if (a === 'decouvrir') return tenter('decouvrir', async () => { b.disabled = true; b.textContent = 'Recherche…'; await api('/api/discover', {}); dernier = ''; await charger(); avis(pluriel(projets.length + masques.length, 'projet trouvé', 'projets trouvés')) })
+  if (a === 'masquer' || a === 'afficher') return tenter(id, async () => {
+    const cacher = a === 'masquer', p = [...projets, ...masques].find(p => p.path === id), changer = hidden => api('/api/hide', { path: id, hidden })
+    await changer(cacher); await charger()
+    avis(`${p.name} ${cacher ? 'masqué' : 'réaffiché'}`, async () => { await changer(!cacher) })
+    page.focus({ preventScroll: true })
+  })
   if (a === 'plan') return tenter(id, async () => { plans[id] = await api('/api/plan', { path: id }); dessiner(); viser(`form[data-id="${CSS.escape(id)}"] input, form[data-id="${CSS.escape(id)}"] .plein`) })
   if (a === 'sans-plan') { delete plans[id]; delete erreurs[id]; dessiner(); return viser(`[data-a=plan][data-id="${CSS.escape(id)}"]`) }
   delete erreurs[id]

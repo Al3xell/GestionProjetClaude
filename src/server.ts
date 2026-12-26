@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { discoverProjects, type DiscoveredProject } from './discovery.ts'
 import { FileTicketStore } from './file-store.ts'
 import { writeAtomic } from './files.ts'
+import { hiddenFilter, setHidden } from './hidden.ts'
 import { TICKETS_DIR, identify } from './project-file.ts'
 import { adopt, planAdoption, ruleState } from './rules.ts'
 import { PRIORITIES, RuleError, StaleError, Tickets, type Priority } from './tickets.ts'
@@ -24,21 +25,30 @@ const HEADERS = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
 }
-const COLORS = 8, BODY_MAX = 100_000, REDISCOVER_MS = 5 * 60_000
+const COLORS = 8, BODY_MAX = 100_000
 
 export interface WebOptions {
-  /** Couleurs des projets, propres à ce PC. */
-  colorsFile: string
+  /** Réglages propres à ce PC : couleurs et projets masqués. */
+  data: string
   discover?: () => Promise<DiscoveredProject[]>
   pollMs?: number
+  /** Délai entre deux recherches de projets, quand une page est ouverte. */
+  rediscoverMs?: number
 }
 class HttpError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status } }
 
-export function createWebServer({ colorsFile, discover = discoverProjects, pollMs = 1200 }: WebOptions): Server {
-  let projects = discover(), discoveredAt = Date.now()
+export function createWebServer({ data, discover = discoverProjects, pollMs = 1200, rediscoverMs = 15_000 }: WebOptions): Server {
+  const colorsFile = join(data, 'couleurs.json')
+  let projects = discover(), discoveredAt = Date.now(), started = 0, applied = 0
   projects.catch(() => {})
   const listeners = new Set<ServerResponse>()
-  const refresh = () => { projects = discover(); discoveredAt = Date.now(); projects.catch(() => {}); return projects }
+  /** L'ancienne liste sert jusqu'à l'arrivée de la nouvelle ; une recherche plus ancienne ne l'écrase pas. */
+  const refresh = async () => {
+    const n = ++started
+    discoveredAt = Date.now()
+    const found = await discover()
+    if (n > applied) { applied = n; projects = Promise.resolve(found) }
+  }
 
   // Un changement à la fois : deux adoptions simultanées prendraient la même clé.
   let queue: Promise<unknown> = Promise.resolve()
@@ -59,13 +69,14 @@ export function createWebServer({ colorsFile, discover = discoverProjects, pollM
 
   async function state() {
     const all = await projects
-    const colors = await colorsOf(all.flatMap(p => p.project?.id ?? []))
+    const [colors, hidden, version] = await Promise.all([colorsOf(all.flatMap(p => p.project?.id ?? [])), hiddenFilter(data), webVersion()])
     return {
+      version,
       projects: await Promise.all(all.map(async p => {
         const { tickets, problems } = p.project ? await new FileTicketStore(p.path, p.project).list() : { tickets: [], problems: [] }
         return {
           id: p.project?.id ?? null, key: p.project?.key ?? null, color: p.project ? colors[p.project.id]! % COLORS : null,
-          name: p.name, path: p.path, lastSession: p.lastSession, git: p.git, trackers: p.trackers, error: p.projectError,
+          name: p.name, path: p.path, hidden: hidden(p.path), lastSession: p.lastSession, git: p.git, trackers: p.trackers, error: p.projectError,
           rule: await ruleState(p.path).catch(() => 'foreign' as const), tickets, problems,
         }
       })),
@@ -78,6 +89,13 @@ export function createWebServer({ colorsFile, discover = discoverProjects, pollM
     const priority = () => { const v = optional('priority'); if (v !== undefined && !PRIORITIES.includes(v as Priority)) throw new HttpError(400, 'priorité inconnue'); return v as Priority | undefined }
 
     if (path === '/api/discover') { await refresh(); return {} }
+    if (path === '/api/hide') {
+      if (typeof body.hidden !== 'boolean') throw new HttpError(400, 'hidden manquant')
+      const wanted = str('path'), hidden = body.hidden
+      if (!(await projects).some(p => p.path === wanted)) throw new HttpError(404, 'projet introuvable')
+      await inTurn(() => setHidden(wanted, hidden, data))
+      return {}
+    }
     if (path === '/api/plan' || path === '/api/adopt') {
       return inTurn(async () => {
         const all = await projects, wanted = str('path'), p = all.find(x => x.path === wanted)
@@ -111,7 +129,7 @@ export function createWebServer({ colorsFile, discover = discoverProjects, pollM
     const all = await projects.catch(() => [])
     return JSON.stringify(await Promise.all(all.map(async p => {
       const folder = join(p.path, TICKETS_DIR), names = (await readdir(folder).catch(() => [])).filter(n => /\.(md|json)$/.test(n)).sort()
-      return [p.path, p.project?.id, await Promise.all(names.map(async n => { const s = await stat(join(folder, n)).catch(() => null); return [n, s?.mtimeMs, s?.size] }))]
+      return [p, await Promise.all(names.map(async n => { const s = await stat(join(folder, n)).catch(() => null); return [n, s?.mtimeMs, s?.size] }))]
     })))
   }
   const broadcast = () => listeners.forEach(l => l.write('data: change\n\n'))
@@ -120,7 +138,7 @@ export function createWebServer({ colorsFile, discover = discoverProjects, pollM
     if (polling || !listeners.size) return
     polling = true
     try {
-      if (Date.now() - discoveredAt > REDISCOVER_MS) await refresh()
+      if (Date.now() - discoveredAt > rediscoverMs) await refresh()
       const now = await signature()
       if (now !== last) { last = now; broadcast() }
     } catch { /* nouvel essai au prochain passage */ } finally { polling = false }
@@ -164,6 +182,9 @@ export function createWebServer({ colorsFile, discover = discoverProjects, pollM
   server.on('close', () => clearInterval(timer))
   return server
 }
+
+/** Change quand l'interface est mise à jour : les pages ouvertes se rechargent alors. */
+const webVersion = async () => (await Promise.all(Object.values(FILES).map(async ([f]) => (await stat(join(WEB, f))).mtimeMs))).join('-')
 
 const json = (res: ServerResponse, status: number, value: unknown) => { res.writeHead(status, { ...HEADERS, 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(value)) }
 

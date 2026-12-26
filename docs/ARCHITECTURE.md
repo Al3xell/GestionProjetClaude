@@ -17,6 +17,7 @@ Navigateur <-- HTTP local -----+                                   `--> serveur 
 | `src/file-store.ts` | stockage dans les fichiers du projet |
 | `src/mcp.ts` | outils des agents |
 | `src/cli.ts` | commandes de l'utilisateur |
+| `src/hidden.ts` | projets masqués sur ce PC |
 | `src/server.ts`, `src/web.ts` | serveur local de l'interface, et son lancement |
 | `web/` | l'interface, servie telle quelle |
 
@@ -85,7 +86,9 @@ Adopter un projet ajoute deux fichiers :
 - **Décision sur la version affichée** : chaque action envoie la révision vue. Si un agent a écrit entre-temps, elle est refusée et la page montre la nouvelle version.
 - **Réservée à ce PC** : écoute sur 127.0.0.1, adresse et origine vérifiées, JSON exigé, politique de contenu stricte. Le texte des tickets est toujours échappé.
 - **Adoption** : seulement pour un projet trouvé par la découverte, après un aperçu.
-- Les couleurs des projets sont propres au PC, dans `data/couleurs.json`, hors de git.
+- **Nouveaux projets** : la découverte est refaite toutes les 15 s quand une page est ouverte. Une page ouverte se recharge aussi quand ses propres fichiers changent, sauf saisie en cours.
+- **Projets masqués** : absents des pages et de `adopter --tous`. Leur dossier, leur règle et leurs tickets ne changent pas, et leurs agents continuent.
+- Couleurs et projets masqués sont propres au PC, dans `data/`, hors de git.
 
 ## Serveur MCP
 

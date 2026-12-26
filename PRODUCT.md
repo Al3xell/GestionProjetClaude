@@ -30,7 +30,7 @@ Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne
 
 ## Capabilities and Constraints
 
-- Découverte automatique des projets Claude du PC.
+- Découverte automatique et continue des projets Claude du PC. L'utilisateur peut masquer ceux qui ne sont que des tests.
 - Une règle unique, identique dans tous les projets, sans option ni exception : les tickets sont le seul suivi du travail, et chaque projet s'y adapte même si cela change ses habitudes. Un ancien suivi est repris en tickets.
 - Tickets stockés dans chaque projet, versionnés avec son code. Le passage à un serveur central doit rester possible sans réécrire l'application.
 - Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé », ou les clôt sans suite.

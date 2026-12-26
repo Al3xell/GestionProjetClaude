@@ -88,3 +88,5 @@ main>h2{font-size:1.5rem;font-weight:750;margin:28px 0 12px}header+h2{margin-top
 @media(max-width:1250px){.outils input{width:150px}nav strong{width:100%}}
 @media(max-width:900px){.deux{grid-template-columns:minmax(0,1fr)}.lignes a,.activite a{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.lignes a b{grid-column:1/-1;order:-1}.lignes a>:last-child{text-align:left;justify-self:start}}
 @media(max-width:760px){.outils{flex-wrap:wrap}nav a.b{min-height:44px;width:100%;justify-content:center}.rendu{overflow:visible}main header h1,.tete h1{font-size:2.5rem}#colonnes{grid-template-columns:minmax(0,1fr)}#colonnes section{margin-bottom:16px}.tete{padding:20px}#panne{margin-inline:12px}}
+.masques li{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 8px}
+@media(max-width:760px){.masques li{grid-template-columns:minmax(0,1fr)}.masques .b{justify-self:start}}

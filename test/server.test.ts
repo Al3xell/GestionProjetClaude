@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { request } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
@@ -15,11 +15,12 @@ async function app(t: TestContext) {
   const dir = await folder(t), followed = join(dir, 'DnDApp'), fresh = join(dir, 'DnDeux'), p = project()
   await put(join(followed, '.tickets/project.json'), JSON.stringify(p))
   await put(join(fresh, 'PLAN.md'), 'x')
-  const discover = async (): Promise<DiscoveredProject[]> => Promise.all([followed, fresh].map(async path => {
+  const extra: string[] = []
+  const discover = async (): Promise<DiscoveredProject[]> => Promise.all([followed, fresh, ...extra].map(async path => {
     const { project, error } = await readProjectFile(path)
     return { path, name: path === fresh ? 'DnDeux' : 'DnDApp', lastSession: null, git: null, instructions: [], trackers: path === fresh ? ['PLAN.md'] : [], project, projectError: error }
   }))
-  const server = createWebServer({ colorsFile: join(dir, 'data/couleurs.json'), discover, pollMs: 40 })
+  const server = createWebServer({ data: join(dir, 'data'), discover, pollMs: 40, rediscoverMs: 60 })
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
   t.after(() => { server.closeAllConnections(); server.close() })
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -28,7 +29,7 @@ async function app(t: TestContext) {
     return { status: r.status, body: await r.json() as any }
   }
   const state = async () => (await (await fetch(`${url}/api/state`)).json() as any).projects as any[]
-  return { url, post, state, p, followed, fresh, dir, agent: new Tickets(new FileTicketStore(followed, p), 'agent') }
+  return { url, post, state, p, followed, fresh, dir, extra, agent: new Tickets(new FileTicketStore(followed, p), 'agent') }
 }
 
 test('valide, annule, renvoie et répond', async t => {
@@ -89,4 +90,20 @@ test('refuse les autres sites, et ne sert que ses fichiers', async t => {
   assert.equal(await status('/api/state', 'exemple.fr'), 403)
   for (const path of ['/../package.json', '/%2e%2e/package.json', '/constructor']) assert.equal(await status(path), 404)
   assert.equal(await (await fetch(url)).text(), await readFile('web/index.html', 'utf8'))
+})
+test('masque un projet sans rien écrire dedans, et le réaffiche', async t => {
+  const { post, state, fresh, dir } = await app(t), before = await readdir(fresh)
+  const hidden = async () => (await state()).filter(x => x.hidden).map(x => x.path)
+  assert.equal((await post('/api/hide', { path: dir, hidden: true })).status, 404)
+  assert.equal((await post('/api/hide', { path: fresh })).status, 400)
+  await post('/api/hide', { path: fresh, hidden: true }); await post('/api/hide', { path: fresh, hidden: true })
+  assert.deepEqual(await hidden(), [fresh]); assert.deepEqual(await readdir(fresh), before)
+  await post('/api/hide', { path: fresh, hidden: false }); assert.deepEqual(await hidden(), [])
+})
+test('un nouveau projet apparaît seul', async t => {
+  const { url, state, extra, dir } = await app(t)
+  const reader = (await fetch(`${url}/api/events`)).body!.getReader(), read = async () => new TextDecoder().decode((await reader.read()).value)
+  await read(); await read()
+  extra.push(join(dir, 'Arrivé'))
+  assert.match(await read(), /change/); assert.equal((await state()).length, 3); await reader.cancel()
 })

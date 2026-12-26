@@ -17,6 +17,8 @@ Ensuite, double-cliquer sur `Lancer.cmd` (ou `npm start`) : l'interface s'ouvre 
 
 Le serveur MCP est installé une fois pour tous les projets. Redémarrer les sessions Claude Code ouvertes. À refaire sur chaque PC.
 
+Les nouveaux projets apparaissent seuls. Un projet de test se masque depuis la page Projets, sans rien changer dans son dossier.
+
 Tout se fait aussi en ligne de commande :
 
 ```bash

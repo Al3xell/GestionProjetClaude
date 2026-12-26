@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util'
 import { resolve } from 'node:path'
 import { discoverProjects, type DiscoveredProject } from './discovery.ts'
 import { FileTicketStore } from './file-store.ts'
+import { hiddenFilter, setHidden } from './hidden.ts'
 import { KEY_PATTERN, PROJECT_FILE, identify } from './project-file.ts'
 import { RULE_CONTENT, RULE_FILE, adopt, planAdoption, release, type FileState } from './rules.ts'
 import { STATUSES, STATUS_LABELS, Tickets } from './tickets.ts'
@@ -13,6 +14,8 @@ const HELP = `Utilisation : npm run gpc -- <commande>
   adopter <projet> [--cle ABC]     aperçu ; ajouter --appliquer pour écrire
   adopter --tous                   idem, pour tous les projets
   retirer <projet>                 retire la règle, garde les tickets
+  masquer <projet>                 l'écarte de l'interface et de --tous, sans y toucher
+  afficher <projet>                annule « masquer »
 
   tickets [projet] [--tout]        tickets ouverts ; --tout ajoute les terminés
   voir <ticket>
@@ -70,19 +73,24 @@ async function main() {
   } })
   if (o.aide || !command) return console.log(HELP)
   if (command === 'regle') return console.log(RULE_CONTENT)
-  if (!['decouvrir', 'adopter', 'retirer', 'tickets', 'voir', 'creer', 'valider', 'renvoyer'].includes(command)) throw new Error(`commande inconnue : ${command}\n\n${HELP}`)
-  const projects = await discoverProjects()
+  if (!['decouvrir', 'adopter', 'retirer', 'masquer', 'afficher', 'tickets', 'voir', 'creer', 'valider', 'renvoyer'].includes(command)) throw new Error(`commande inconnue : ${command}\n\n${HELP}`)
+  const projects = await discoverProjects(), hidden = await hiddenFilter(), visible = projects.filter(p => !hidden(p.path))
 
-  if (command === 'decouvrir') { console.log(`${projects.length} projet(s) trouvé(s)`); return projects.forEach(show) }
+  if (command === 'decouvrir') { console.log(`${projects.length} projet(s) trouvé(s)`); projects.forEach(p => { show(p); if (hidden(p.path)) console.log('  masqué') }); return }
+  if (command === 'masquer' || command === 'afficher') {
+    const p = find(projects, need(target, 'projet'))
+    await setHidden(p.path, command === 'masquer')
+    return console.log(`${p.name} ${command === 'masquer' ? 'masqué' : 'affiché'}`)
+  }
   if (command === 'adopter') {
     if (o.tous && (target || o.cle)) throw new Error('--tous s\'utilise sans projet ni --cle')
     const key = o.cle?.toUpperCase()
     if (key && !KEY_PATTERN.test(key)) throw new Error('--cle attend 2 à 5 lettres')
-    return adoptAll(projects, o.tous ? projects : [find(projects, need(target, 'projet'))], o.appliquer ?? false, key)
+    return adoptAll(projects, o.tous ? visible : [find(projects, need(target, 'projet'))], o.appliquer ?? false, key)
   }
   if (command === 'retirer') return console.log((await release(find(projects, need(target, 'projet')).path)) ? `${RULE_FILE} retiré, tickets conservés` : 'aucune règle à retirer')
   if (command === 'tickets') {
-    for (const p of target ? [find(projects, target)] : projects.filter(p => p.project)) {
+    for (const p of target ? [find(projects, target)] : visible.filter(p => p.project)) {
       const { tickets, problems } = await ticketsOf(p).list(o.tout ? STATUSES : STATUSES.filter(s => s !== 'done'))
       console.log(`\n${p.name}`)
       tickets.forEach(t => console.log(`  ${t.id}  ${STATUS_LABELS[t.status].padEnd(9)}  ${t.title}`))

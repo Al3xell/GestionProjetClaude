@@ -30,7 +30,7 @@ const INSTRUCTIONS = ['CLAUDE.md', 'CLAUDE.local.md', '.claude/CLAUDE.md', 'AGEN
 const TRACKERS = ['PLAN.md', 'TODO.md', 'ROADMAP.md', 'BACKLOG.md', 'docs/PLAN.md', 'docs/TODO.md', 'docs/ROADMAP.md', 'docs/BACKLOG.md', '.claude/RESUME.md', '.scratch']
 const MARKERS = ['.tickets', '.claude', 'CLAUDE.md', 'AGENTS.md']
 
-const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
+export const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
 const isInside = (child: string, parent: string) => {
   const r = relative(pathKey(parent), pathKey(child))
   return r !== '' && !r.startsWith('..') && !isAbsolute(r)
