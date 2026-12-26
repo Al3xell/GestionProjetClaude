@@ -31,6 +31,7 @@ Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne
 ## Capabilities and Constraints
 
 - Découverte automatique des projets Claude du PC.
+- Application de règles dans les projets trouvés pour qu'ils coexistent avec ce suivi : aperçu avant écriture, consignes du projet intactes, retrait possible.
 - Tickets stockés dans chaque projet, versionnés avec son code. Le passage à un serveur central doit rester possible sans réécrire l'application.
 - Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé ».
 - Premier écran : ce qui attend l'utilisateur (tickets à valider, agents bloqués) tous projets confondus, puis l'avancement par projet.
