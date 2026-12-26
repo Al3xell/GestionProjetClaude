@@ -1,24 +1,28 @@
 import { parseArgs } from 'node:util'
 import { resolve } from 'node:path'
 import { discoverProjects, type DiscoveredProject } from './discovery.ts'
-import { OPTIONAL_RULES, PROJECT_FILE, chooseKey, createProjectFile, type OptionalRule, type ProjectFile } from './project-file.ts'
-import { RULE_FILE, applyRules, planRules, removeRules, type FileState } from './rules.ts'
+import { FileTicketStore } from './file-store.ts'
+import { KEY_PATTERN, PROJECT_FILE, chooseKey, createProjectFile } from './project-file.ts'
+import { RULE_CONTENT, RULE_FILE, adopt, planAdoption, release, type FileState } from './rules.ts'
+import { STATUSES, STATUS_LABELS, Tickets } from './tickets.ts'
 
-const HELP = `Utilisation :
-  npm run gpc -- decouvrir                    liste les projets Claude du PC
-  npm run gpc -- regles <projet>              aperçu, n'écrit rien
-  npm run gpc -- regles <projet> --appliquer  écrit les règles dans le projet
-  npm run gpc -- regles <projet> --retirer    retire les règles, garde les tickets
+const HELP = `Utilisation : npm run gpc -- <commande>
 
-Options de « regles » :
-  --suivi tickets|existant   qui fait foi si le projet a déjà un suivi
-  --cle ABC                  clé des tickets, avant la première application
-  --avec <règle>, --sans <règle>
-${Object.entries(OPTIONAL_RULES).map(([k, v]) => `      ${k.padEnd(14)} ${v}`).join('\n')}`
+  decouvrir                        liste les projets Claude du PC
+  regle                            affiche la règle commune
+  adopter <projet> [--cle ABC]     aperçu ; ajouter --appliquer pour écrire
+  adopter --tous                   idem, pour tous les projets
+  retirer <projet>                 retire la règle, garde les tickets
+
+  tickets [projet] [--tout]        tickets ouverts ; --tout ajoute les terminés
+  voir <ticket>
+  creer <projet> <titre> <description>
+  valider <ticket>                 « À valider » devient « Terminé »
+  renvoyer <ticket> <message>      renvoie un travail, ou répond à une question`
 
 const STATES: Record<FileState, string> = {
   absent: 'à créer', unchanged: 'à jour', outdated: 'à mettre à jour',
-  edited: 'modifié à la main, ne sera pas écrasé', foreign: "existe déjà et n'est pas à nous, ne sera pas écrasé",
+  edited: 'modifiée à la main, ne sera pas écrasée', foreign: "existe déjà et n'est pas à nous, ne sera pas écrasée",
 }
 
 function show(p: DiscoveredProject) {
@@ -28,7 +32,7 @@ function show(p: DiscoveredProject) {
   console.log(`  git        ${git}`)
   console.log(`  session    ${p.lastSession?.toLocaleDateString('fr-FR') ?? 'aucune sur ce PC'}`)
   console.log(`  consignes  ${p.instructions.join(', ') || 'aucune'}`)
-  if (p.trackers.length) console.log(`  suivi déjà en place  ${p.trackers.join(', ')}`)
+  if (p.trackers.length) console.log(`  ancien suivi  ${p.trackers.join(', ')}`)
 }
 function find(projects: DiscoveredProject[], query: string): DiscoveredProject {
   const q = query.toLowerCase()
@@ -37,49 +41,71 @@ function find(projects: DiscoveredProject[], query: string): DiscoveredProject {
   if (!found[0]) throw new Error(`projet « ${query} » introuvable : voir « decouvrir »`)
   return found[0]
 }
-const checkRules = (names: string[] = []) => names.map(n => {
-  if (!Object.hasOwn(OPTIONAL_RULES, n)) throw new Error(`règle inconnue : ${n}`)
-  return n as OptionalRule
-})
+function ticketsOf(p: DiscoveredProject): Tickets {
+  if (!p.project) throw new Error(p.projectError ? `${PROJECT_FILE} illisible : ${p.projectError}` : `${p.name} n'est pas encore suivi : voir « adopter »`)
+  return new Tickets(new FileTicketStore(p.path, p.project), 'human')
+}
+const need = (v: string | undefined, name: string) => { if (!v) throw new Error(`${name} manquant\n\n${HELP}`); return v }
+
+async function adoptAll(projects: DiscoveredProject[], targets: DiscoveredProject[], write: boolean, wantedKey?: string) {
+  const taken = new Set(projects.flatMap(p => p.project?.key ?? []))
+  for (const p of targets) {
+    console.log(`\n${p.name}  ${p.path}`)
+    try {
+      if (p.projectError) throw new Error(`${PROJECT_FILE} illisible (${p.projectError})`)
+      if (wantedKey && p.project && wantedKey !== p.project.key) throw new Error(`la clé ${p.project.key} sert déjà`)
+      if (wantedKey && !p.project && taken.has(wantedKey)) throw new Error(`la clé ${wantedKey} est déjà prise`)
+      const project = p.project ?? createProjectFile(wantedKey ?? chooseKey(p.name, taken), p.name)
+      taken.add(project.key)
+      const migration = !p.project && p.trackers.length > 0
+      const { plan, migration: ticket } = write ? await adopt(p.path, project, p.trackers) : { plan: await planAdoption(p.path), migration: null }
+      console.log(`  clé       ${project.key}\n  règle     ${write ? 'à jour' : STATES[plan.state]}`)
+      if (migration) console.log(`  reprise   ${ticket ? `ticket ${ticket.id} créé` : 'un ticket sera créé'} pour ${p.trackers.join(', ')}`)
+      plan.warnings.forEach(w => console.log(`  attention ${w}`))
+    } catch (e) { console.error(`  Erreur : ${(e as Error).message}`); process.exitCode = 1 }
+  }
+  if (!write) console.log('\nAperçu : rien n\'est écrit. Ajouter --appliquer pour le faire.')
+}
 
 async function main() {
-  const { values: o, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: {
-    appliquer: { type: 'boolean' }, retirer: { type: 'boolean' }, suivi: { type: 'string' }, cle: { type: 'string' },
-    avec: { type: 'string', multiple: true }, sans: { type: 'string', multiple: true }, aide: { type: 'boolean' },
+  const { values: o, positionals: [command, target, ...rest] } = parseArgs({ allowPositionals: true, options: {
+    appliquer: { type: 'boolean' }, tous: { type: 'boolean' }, tout: { type: 'boolean' }, cle: { type: 'string' }, aide: { type: 'boolean' },
   } })
   if (o.aide || !command) return console.log(HELP)
-  if (command === 'decouvrir') {
-    const projects = await discoverProjects()
-    console.log(`${projects.length} projet(s) trouvé(s)`)
-    return projects.forEach(show)
-  }
-  if (command !== 'regles' || !target) throw new Error(`commande incomplète ou inconnue\n\n${HELP}`)
-  if (o.appliquer && o.retirer) throw new Error('choisir --appliquer ou --retirer')
-  if (o.suivi && o.suivi !== 'tickets' && o.suivi !== 'existant') throw new Error('--suivi attend « tickets » ou « existant »')
+  if (command === 'regle') return console.log(RULE_CONTENT)
+  if (!['decouvrir', 'adopter', 'retirer', 'tickets', 'voir', 'creer', 'valider', 'renvoyer'].includes(command)) throw new Error(`commande inconnue : ${command}\n\n${HELP}`)
+  const projects = await discoverProjects()
 
-  const projects = await discoverProjects(), found = find(projects, target)
-  if (o.retirer) return console.log((await removeRules(found.path)) ? `${RULE_FILE} retiré, tickets conservés` : 'aucune règle à retirer')
-  if (found.projectError) throw new Error(`${PROJECT_FILE} illisible (${found.projectError}) : à corriger d'abord`)
-
-  const taken = projects.filter(p => p !== found).flatMap(p => p.project?.key ?? [])
-  const key = o.cle?.toUpperCase()
-  if (key && !/^[A-Z]{2,5}$/.test(key)) throw new Error('--cle attend 2 à 5 lettres')
-  if (key && taken.includes(key)) throw new Error(`la clé ${key} est déjà prise`)
-  if (key && found.project && key !== found.project.key) throw new Error(`la clé ${found.project.key} est déjà utilisée par les tickets`)
-  const base = found.project ?? createProjectFile({
-    key: key ?? chooseKey(found.name, taken), name: found.name, trackers: found.trackers,
-    coexistence: found.trackers.length ? 'existing' : 'tickets', rules: found.git ? ['commit-id'] : [],
-  })
-  const without = checkRules(o.sans)
-  const project: ProjectFile = {
-    ...base, trackers: found.trackers,
-    coexistence: o.suivi ? (o.suivi === 'existant' ? 'existing' : 'tickets') : base.coexistence,
-    rules: [...new Set([...base.rules, ...checkRules(o.avec)])].filter(r => !without.includes(r)),
+  if (command === 'decouvrir') { console.log(`${projects.length} projet(s) trouvé(s)`); return projects.forEach(show) }
+  if (command === 'adopter') {
+    if (o.tous && (target || o.cle)) throw new Error('--tous s\'utilise sans projet ni --cle')
+    const key = o.cle?.toUpperCase()
+    if (key && !KEY_PATTERN.test(key)) throw new Error('--cle attend 2 à 5 lettres')
+    return adoptAll(projects, o.tous ? projects : [find(projects, need(target, 'projet'))], o.appliquer ?? false, key)
   }
-  const plan = o.appliquer ? await applyRules(found.path, project) : await planRules(found.path, project)
-  console.log(`${o.appliquer ? 'Appliqué dans' : 'Aperçu pour'} ${found.path}`)
-  if (!o.appliquer) console.log(`  ${PROJECT_FILE}  ${found.project ? 'mis à jour si besoin' : 'à créer'}\n  ${RULE_FILE}  ${STATES[plan.state]}`)
-  plan.warnings.forEach(w => console.log(`  attention : ${w}`))
-  if (!o.appliquer) console.log(`\n${plan.content}`)
+  if (command === 'retirer') return console.log((await release(find(projects, need(target, 'projet')).path)) ? `${RULE_FILE} retiré, tickets conservés` : 'aucune règle à retirer')
+  if (command === 'tickets') {
+    for (const p of target ? [find(projects, target)] : projects.filter(p => p.project)) {
+      const { tickets, problems } = await ticketsOf(p).list(o.tout ? STATUSES : STATUSES.filter(s => s !== 'done'))
+      console.log(`\n${p.name}`)
+      tickets.forEach(t => console.log(`  ${t.id}  ${STATUS_LABELS[t.status].padEnd(9)}  ${t.title}`))
+      problems.forEach(x => console.log(`  illisible : ${x.file} (${x.reason})`))
+      if (!tickets.length && !problems.length) console.log('  aucun ticket')
+    }
+    return
+  }
+  if (command === 'creer') {
+    const t = await ticketsOf(find(projects, need(target, 'projet'))).create({ title: need(rest[0], 'titre'), description: need(rest[1], 'description') })
+    return console.log(`${t.id} créé`)
+  }
+  const id = need(target, 'ticket').toUpperCase(), key = id.split('-')[0]
+  const owners = projects.filter(p => p.project?.key === key)
+  if (owners.length !== 1) throw new Error(owners.length ? `la clé ${key} sert à plusieurs projets` : `aucun projet suivi avec la clé ${key}`)
+  const tickets = ticketsOf(owners[0]!)
+  if (command === 'valider') return console.log(`${(await tickets.approve(id)).id} terminé`)
+  if (command === 'renvoyer') return console.log(`${(await tickets.sendBack(id, need(rest.join(' '), 'message'))).id} renvoyé à l'agent`)
+  const t = await tickets.get(id)
+  console.log(`${t.id}  ${STATUS_LABELS[t.status]}\n${t.title}\n\n${t.description}\n`)
+  t.journal.forEach(e => console.log(`${new Date(e.at).toLocaleString('fr-FR')}, ${e.by === 'agent' ? 'agent' : 'toi'}${e.status ? `, ${STATUS_LABELS[e.status]}` : ''}${e.message ? `\n${e.message}\n` : ''}`))
 }
 main().catch((e: Error) => { console.error(`Erreur : ${e.message}`); process.exitCode = 1 })

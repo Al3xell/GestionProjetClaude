@@ -1,12 +1,22 @@
 # Architecture
 
-État : la découverte et les règles de coexistence sont codées. Le reste est une proposition.
+État : la découverte, la règle commune, le stockage et le serveur MCP sont codés. L'interface web reste à faire.
 
 ```
 Agent Claude <-- MCP (stdio) --+
-                               +--> cœur (règles) --> TicketStore --> fichiers du projet
-Navigateur <-- HTTP local -----+                                 `--> serveur central (plus tard)
+Ligne de commande -------------+--> Tickets (règles) --> TicketStore --> fichiers du projet
+Navigateur <-- HTTP local -----+        (à venir)                  `--> serveur central (plus tard)
 ```
+
+| Module | Rôle |
+|---|---|
+| `src/discovery.ts` | trouve les projets |
+| `src/rules.ts` | la règle commune et l'adoption d'un projet |
+| `src/tickets.ts` | le cœur : statuts, transitions, contrat `TicketStore` |
+| `src/ticket-format.ts` | lecture et écriture d'un ticket en Markdown |
+| `src/file-store.ts` | stockage dans les fichiers du projet |
+| `src/mcp.ts` | outils des agents |
+| `src/cli.ts` | commandes de l'utilisateur |
 
 ## Stockage des tickets
 
@@ -18,69 +28,64 @@ Un fichier Markdown par ticket, dans le projet concerné :
   DND-7K2F.md         en-tête YAML, description, journal
 ```
 
-- **Identifiant aléatoire court**, pas un compteur : deux PC hors ligne créeraient sinon le même numéro.
-- **Aucun chemin absolu** : un projet est reconnu par l'identifiant de `project.json`, son emplacement diffère d'un PC à l'autre.
-- **Reprise sur un autre PC** : `git clone` ou `git pull` du projet. Un projet sans dépôt distant ne suit pas ; l'application doit le signaler.
-- **Branches** : un ticket modifié sur une branche n'est visible qu'avec elle. L'application affiche la branche lue. À réévaluer si cela gêne.
-- L'application ne fait ni commit ni push sans demande.
+- **Identifiant aléatoire court**, pas un compteur : deux PC hors ligne créeraient sinon le même numéro. Ni 0, O, 1, I, L ou U.
+- **Aucun chemin absolu** : un projet est reconnu par l'identifiant de `project.json`.
+- **Journal** : chaque création, changement de statut ou message y est daté et attribué à `human` ou `agent`.
+- **Écritures simultanées** : verrou par ticket (hors du projet), remplacement du fichier en une fois, et révision. Une écriture sur une version périmée est refusée, puis rejouée sur la version à jour.
+- **Fichier abîmé ou en conflit git** : signalé à part, jamais réécrit, les autres tickets restent lisibles.
+- **Reprise sur un autre PC** : les tickets sont inclus dans les commits du projet. Un projet sans dépôt distant ne suit pas.
+- **Branches** : un ticket modifié sur une branche n'est visible qu'avec elle. Depuis un worktree, le serveur MCP utilise les tickets du dépôt principal, pour garder un seul état.
+- L'application ne fait ni commit ni push.
 
-## Préparer le serveur central
+## Serveur central, plus tard
 
-Le cœur ne connaît que l'interface `TicketStore` ; HTTP, MCP et interface web passent par lui.
+Le cœur ne connaît que l'interface `TicketStore` (`src/tickets.ts`) : `list`, `get`, `create`, `update` avec la révision attendue. Un `RemoteTicketStore` pourra remplacer `FileTicketStore` sans toucher aux règles, au serveur MCP ni à l'interface.
 
-```ts
-interface TicketStore {
-  listTickets(projectId: string, filter?: TicketFilter): Promise<Ticket[]>
-  getTicket(id: string): Promise<Ticket | null>
-  createTicket(projectId: string, draft: TicketDraft): Promise<Ticket>
-  updateTicket(id: string, patch: TicketPatch, expectedRevision: string): Promise<Ticket>
-  watch(onChange: (event: TicketEvent) => void): () => void
-}
-```
+## Statuts
 
-`FileTicketStore` d'abord, `RemoteTicketStore` ensuite. Trois choix rendent la bascule possible dès maintenant : appels asynchrones, identifiants uniques partout, et `expectedRevision` pour refuser d'écraser une modification concurrente.
+`todo` À faire, `doing` En cours, `blocked` Bloqué, `review` À valider, `done` Terminé.
 
-## Règles du cœur
+- Un agent démarre, soumet ou bloque. Il ne peut soumettre qu'un ticket en cours, avec un compte rendu et ce qu'il faut contrôler.
+- Seul l'utilisateur termine un ticket, le renvoie ou répond à une question. Un ticket renvoyé repasse « À faire » avec son message.
+- Un ticket terminé ne se rouvre pas : on en crée un autre.
 
-- Statuts : `todo`, `doing`, `blocked`, `review`, `done`.
-- Chaque changement porte un auteur : `human` ou `agent`.
-- `done` est refusé à un agent. Le serveur MCP n'expose pas cette transition et le cœur la refuse aussi. C'est un garde-fou de flux, pas une sécurité : un agent peut éditer le fichier directement.
+Le serveur MCP n'offre pas d'outil pour terminer, et le cœur le refuse à un agent. C'est un garde-fou de flux, pas une sécurité : un agent qui a accès au terminal pourrait modifier le fichier ou lancer la commande de validation. La règle commune le lui interdit.
 
 ## Découverte des projets
 
-Codée dans `src/discovery.ts`.
-
 1. Lire les chemins de `~/.claude.json` et le champ `cwd` des sessions de `~/.claude/projects`.
-2. Ramener un sous-dossier ou un worktree à son dépôt, et fusionner les doublons (Windows laisse `C:` et `c:`).
+2. Ramener un sous-dossier ou un worktree à son dépôt, et fusionner les doublons (Windows laisse `C:\` et `c:\`).
 3. Écarter le dossier personnel, les dossiers temporaires, les chemins disparus et les dossiers qui ne font que contenir d'autres projets.
 4. Chercher à côté des projets connus ceux qui portent `.tickets`, `.claude`, `CLAUDE.md` ou `AGENTS.md` : un dépôt cloné sur un nouveau PC est trouvé avant sa première session.
-5. Relever l'état git, les consignes présentes et le suivi déjà en place (`PLAN.md`, `TODO.md`, `ROADMAP.md`, `BACKLOG.md`, à la racine ou dans `docs/`, et `.scratch`).
+5. Relever l'état git, les consignes présentes et l'ancien suivi (`PLAN.md`, `TODO.md`, `ROADMAP.md`, `BACKLOG.md`, à la racine ou dans `docs/`, `.claude/RESUME.md` et `.scratch`).
 
 Ces fichiers sont internes à Claude Code et peuvent changer de format : lecture seule, tolérante aux erreurs, isolée dans ce module. Du contenu des conversations, seul `cwd` est extrait.
 
-## Coexistence avec un projet existant
+## Règle commune
 
-Codée dans `src/rules.ts`. Adopter un projet y ajoute deux fichiers, et rien d'autre :
+Une seule règle, mot pour mot identique dans tous les projets (`npm run gpc -- regle`). Les tickets y sont le seul suivi du travail : le projet s'adapte, sans option ni exception. Pour le reste, ses consignes s'appliquent toujours.
+
+Adopter un projet ajoute deux fichiers :
 
 | Fichier | Rôle |
 |---|---|
-| `.tickets/project.json` | identité, clé, règles choisies, qui fait foi |
-| `.claude/rules/gestion-projet.md` | consignes données aux agents, chargées seules par Claude Code |
+| `.tickets/project.json` | identité et clé |
+| `.claude/rules/gestion-projet.md` | la règle, chargée seule par Claude Code |
 
-- **Ne jamais créer ni modifier `CLAUDE.md` ou `AGENTS.md`.** Claude Code ne lit `AGENTS.md` que s'il n'y a pas de `CLAUDE.md` : en créer un ferait taire les consignes de DnDApp.
-- **Portée limitée.** La règle ne régit que les tickets ; les consignes du projet priment pour le reste. C'est écrit dans la règle, car Claude Code ne départage pas deux consignes contradictoires.
-- **Une seule source de vérité.** Si un suivi existe déjà, `coexistence` vaut `existing` (il fait foi, les tickets le reflètent, valeur par défaut) ou `tickets` (les tickets font foi).
-- **Règles au choix** : `commit-id` (par défaut avec git), `ticket-first`, `small-tickets`.
-- **Aperçu avant écriture**, et aucune écriture si la règle a été modifiée à la main, vient d'ailleurs, ou passe par un lien symbolique. Une empreinte dans l'en-tête le détecte.
-- **Réversible** : retirer la règle garde les tickets.
-- L'application ne fait aucun commit dans les projets. Elle avertit si git ignore ces fichiers.
+- **Un ancien suivi devient un ticket de reprise**, prioritaire. Un agent du projet y convertit le travail restant en tickets, retire les états d'avancement des documents et corrige les phrases contraires de `CLAUDE.md` ou `AGENTS.md`. L'utilisateur valide. C'est nécessaire : Claude Code ne départage pas deux consignes contradictoires.
+- **L'adoption ne crée pas de `CLAUDE.md`** : Claude Code cesserait de lire `AGENTS.md`, seul fichier de consignes de DnDApp.
+- Aperçu par défaut. Rien n'est écrit si la règle a été modifiée à la main, vient d'ailleurs, ou passe par un lien symbolique.
+- Retirer la règle garde les tickets.
 
-Ne pas appliquer les règles à un vrai projet avant que le serveur MCP existe : elles demandent d'utiliser ses outils.
+## Serveur MCP
+
+Installé une fois au niveau de l'utilisateur, il sert tous les projets : Claude Code lui donne le projet ouvert par `CLAUDE_PROJECT_DIR`. Dans un projet non adopté, il répond de continuer sans ticket.
+
+Outils : `list_tickets`, `get_ticket`, `create_ticket`, `edit_ticket`, `start_ticket`, `submit_ticket`, `block_ticket`, `comment_ticket`.
 
 ## Étapes
 
-1. Découverte des projets et règles de coexistence (fait)
-2. Cœur et `FileTicketStore`
-3. Serveur MCP, puis adoption des projets un par un
-4. Interface : accueil, projet, ticket
-5. Synchronisation git assistée, puis serveur central si besoin
+1. Découverte, règle commune, stockage, serveur MCP (fait)
+2. Adoption des projets et reprise des anciens suivis
+3. Interface : accueil, projet, ticket
+4. Synchronisation git assistée, puis serveur central si besoin

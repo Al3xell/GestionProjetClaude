@@ -18,7 +18,7 @@ export interface DiscoveredProject {
   git: GitInfo | null
   /** Fichiers de consignes déjà présents, relatifs au projet. */
   instructions: string[]
-  /** Suivis de travail déjà en place, relatifs au projet. */
+  /** Anciens suivis à reprendre dans les tickets, relatifs au projet. */
   trackers: string[]
   project: ProjectFile | null
   /** `.tickets/project.json` présent mais illisible. */
@@ -27,7 +27,7 @@ export interface DiscoveredProject {
 export interface DiscoveryOptions { home?: string; temp?: string }
 
 const INSTRUCTIONS = ['CLAUDE.md', 'CLAUDE.local.md', '.claude/CLAUDE.md', 'AGENTS.md']
-const TRACKERS = ['PLAN.md', 'TODO.md', 'ROADMAP.md', 'BACKLOG.md', 'docs/PLAN.md', 'docs/TODO.md', 'docs/ROADMAP.md', 'docs/BACKLOG.md', '.scratch']
+const TRACKERS = ['PLAN.md', 'TODO.md', 'ROADMAP.md', 'BACKLOG.md', 'docs/PLAN.md', 'docs/TODO.md', 'docs/ROADMAP.md', 'docs/BACKLOG.md', '.claude/RESUME.md', '.scratch']
 const MARKERS = ['.tickets', '.claude', 'CLAUDE.md', 'AGENTS.md']
 
 const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
@@ -45,7 +45,7 @@ async function git(cwd: string, ...args: string[]): Promise<string | null> {
 }
 
 /** Un sous-dossier ou un worktree est ramené au dépôt principal. */
-async function projectRoot(path: string): Promise<string> {
+export async function projectRoot(path: string): Promise<string> {
   const common = await git(path, 'rev-parse', '--path-format=absolute', '--git-common-dir')
   if (common && basename(common) === '.git') return resolve(dirname(common))
   return resolve(path)

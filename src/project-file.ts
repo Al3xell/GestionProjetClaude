@@ -2,38 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+export const TICKETS_DIR = '.tickets'
 export const PROJECT_FILE = '.tickets/project.json'
+export const KEY_PATTERN = /^[A-Z]{2,5}$/
 
-/** Qui fait foi quand le projet a déjà un suivi (PLAN.md, TODO.md…). */
-export type Coexistence = 'tickets' | 'existing'
-export type OptionalRule = 'commit-id' | 'ticket-first' | 'small-tickets'
-export const OPTIONAL_RULES: Record<OptionalRule, string> = {
-  'commit-id': 'citer le ticket dans les commits',
-  'ticket-first': 'pas de modification sans ticket',
-  'small-tickets': 'un ticket par objectif vérifiable',
-}
-export interface ProjectFile {
-  schema: 1
-  id: string
-  key: string
-  name: string
-  coexistence: Coexistence
-  trackers: string[]
-  rules: OptionalRule[]
-}
-
-const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every(x => typeof x === 'string')
+export interface ProjectFile { schema: 1; id: string; key: string; name: string }
 
 export function parseProjectFile(text: string): ProjectFile {
   const v = JSON.parse(text) as Partial<ProjectFile> | null
   if (!v || typeof v !== 'object') throw new Error('contenu inattendu')
   if (v.schema !== 1) throw new Error(`version ${String(v.schema)} non prise en charge`)
-  if (typeof v.id !== 'string' || typeof v.name !== 'string' || !v.name || typeof v.key !== 'string' || !/^[A-Z]{2,5}$/.test(v.key)) throw new Error('identité incomplète')
-  if (v.coexistence !== 'tickets' && v.coexistence !== 'existing') throw new Error('coexistence inconnue')
-  if (!isStrings(v.trackers) || !isStrings(v.rules)) throw new Error('listes invalides')
-  const unknown = v.rules.find(r => !Object.hasOwn(OPTIONAL_RULES, r))
-  if (unknown) throw new Error(`règle inconnue : ${unknown}`)
-  return v as ProjectFile
+  if (typeof v.id !== 'string' || !v.id || typeof v.name !== 'string' || !v.name || typeof v.key !== 'string' || !KEY_PATTERN.test(v.key)) throw new Error('identité incomplète')
+  return { schema: 1, id: v.id, key: v.key, name: v.name }
 }
 
 export async function readProjectFile(root: string): Promise<{ project: ProjectFile | null; error: string | null }> {
@@ -56,4 +36,4 @@ export function chooseKey(name: string, taken: Iterable<string>): string {
   throw new Error('aucune clé libre')
 }
 
-export const createProjectFile = (o: Omit<ProjectFile, 'schema' | 'id'>): ProjectFile => ({ schema: 1, id: randomUUID(), ...o })
+export const createProjectFile = (key: string, name: string): ProjectFile => ({ schema: 1, id: randomUUID(), key, name })
