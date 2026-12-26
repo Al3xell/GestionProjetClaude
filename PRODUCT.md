@@ -35,7 +35,7 @@ Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne
 - Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé ».
 - Premier écran : ce qui attend l'utilisateur (tickets à valider, agents bloqués) tous projets confondus, puis l'avancement par projet.
 - Statuts : À faire, En cours, Bloqué, À valider, Terminé.
-- Interface en français.
+- Interface en français, en thème clair et sombre selon le réglage du système, modifiable à la main.
 - À décider : nom du produit (« Gestion Projet Claude » est provisoire), date et forme du serveur central.
 
 ## Evidence on Hand

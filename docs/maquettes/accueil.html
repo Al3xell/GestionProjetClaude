@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce qui m’attend, maquette</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("assets/fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4}
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-stretch:75% 100%;font-display:swap;src:url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+  --encre:#16171a;--texte:light-dark(#16171a,#f2f3f5);--fond:light-dark(#e9eaed,#141517);--surface:light-dark(#fff,#25272c);--piste:light-dark(#d9dbe0,#3a3d44);--bord:#7b7f87;
+  --orange:#ff6b3d;--jaune:#ffc91f;--bleu:#58b4ff;--lilas:#c9a2ff;--vert:#5fd08a;--rose:#ff8fb8;--turquoise:#3fd0c9;--citron:#c5dc3c;
+  --sortie:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=clair]{color-scheme:light}:root[data-theme=sombre]{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--texte);font:400 1rem/1.35 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;accent-color:var(--texte)}
+::selection{background:var(--encre);color:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+nav{display:flex;align-items:center;gap:6px;min-height:64px;padding:8px 24px;flex-wrap:wrap}
+nav strong{font-weight:750;margin-right:22px}
+nav a{padding:7px 12px;border-radius:99px;color:inherit;text-decoration:none;white-space:nowrap}
+nav a:hover{background:var(--piste)}nav a[aria-current]{background:var(--texte);color:var(--fond);font-weight:700}
+.outils{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.875rem}
+.outils input,.outils select{height:38px;border:1px solid var(--bord);border-radius:99px;background:var(--fond);padding:0 14px}
+.outils input{width:210px}.outils input::placeholder{color:inherit;opacity:1}
+main{padding:0 24px 24px}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mur{display:flex;gap:8px;height:clamp(500px,calc(100vh - 340px),720px);overflow-x:auto;scroll-snap-type:x proximity}
+.t{position:relative;flex:1 0 186px;min-width:0;background:var(--c);color:var(--encre);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;overflow:hidden;scroll-snap-align:start;transition:flex-basis .28s var(--sortie),opacity .16s}
+.t.ouvert{flex:0 0 min(596px,100%);padding:28px 32px;overflow-y:auto}.t.parti{opacity:0;flex:0 0 0;padding-inline:0}
+.t :focus-visible{outline-color:var(--encre)}
+.meta{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+h2,h3{text-wrap:balance}
+.t h2{font-size:1.875rem;font-weight:750;font-stretch:80%;letter-spacing:-.02em;line-height:1.02;overflow-wrap:break-word}
+.t.ouvert h2{font-size:4.25rem;line-height:.92}.t.ouvert.long h2{font-size:3.25rem}
+.t h2 button{all:unset;cursor:pointer}.t h2 button::after{content:"";position:absolute;inset:0;border-radius:16px}
+.t h2 button:focus-visible::after{outline:3px solid var(--encre);outline-offset:-8px}
+.t:not(.ouvert):hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.statut{font-weight:600}.t:not(.ouvert) .detail,.ouvert .statut{display:none}
+.detail{font-size:1.125rem;display:grid;gap:24px}.detail ul{padding-left:1.1em}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.b{min-height:48px;padding:0 24px;border-radius:99px;border:2px solid currentColor;background:none;font-size:1rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+.b:hover,.b.plein{background:var(--encre);color:#fff;border-color:var(--encre)}.b.plein:hover{background:#3a3c42;border-color:#3a3c42}.b:active{transform:translateY(1px)}
+textarea{width:100%;min-height:92px;border:2px solid var(--encre);border-radius:12px;background:#fff;color:var(--encre);padding:10px 14px;resize:vertical;margin-top:6px}
+.erreur{font-weight:700;margin-top:4px}
+#vide{flex:1;border-radius:16px;background:var(--surface);display:grid;place-content:center;text-align:center;padding:32px;gap:8px}#vide h2{font-size:3.25rem;font-weight:750;font-stretch:80%;letter-spacing:-.02em;line-height:1}
+#projets{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;margin-top:8px}
+.p{background:var(--surface);border-radius:16px;min-height:228px;padding:18px 20px}
+.p h2{font-size:1.3125rem;font-weight:750;display:flex;justify-content:space-between}.p h2 span{font-variant-numeric:tabular-nums}
+.piste{height:44px;border-radius:8px;overflow:hidden;background:var(--piste);margin:12px 0 14px}.piste i{display:block;height:100%;background:var(--c);transition:width .28s var(--sortie)}
+.p p{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.p b{font-weight:650}.p p span{white-space:nowrap}
+#avis{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--texte);color:var(--fond);border-radius:99px;padding:8px 10px 8px 22px;display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px)}#avis[hidden]{display:none}#avis .b{min-height:38px;padding:0 16px}#avis .b:hover{background:var(--fond);color:var(--texte);border-color:var(--fond)}#avis :focus-visible{outline-color:var(--fond)}
+@media(max-width:1100px){nav strong{margin-right:6px}.outils input{width:180px}.outils small{display:none}}
+@media(max-width:760px){nav{padding:8px 12px}nav strong{width:100%}nav a{padding:10px 10px}.outils{margin:4px 0 8px;width:100%}.outils input{flex:1;height:44px}.outils select{height:44px}main{padding:0 12px 80px}#mur{flex-direction:column;height:auto;overflow:visible}.t,.t.ouvert{flex:none;padding:20px}.t.ouvert{overflow:visible}.t.ouvert h2,.t.ouvert.long h2{font-size:2.75rem}.p{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Navigation principale"><strong>Gestion Projet Claude</strong><a href="#" aria-current="page">Ce qui m’attend</a><a href="#">Tableau</a><a href="#">Tous les tickets</a><a href="#">Agents</a>
+<div class="outils"><small>Données d’exemple</small><input type="search" placeholder="Rechercher un ticket" aria-label="Rechercher un ticket"><select id="theme" aria-label="Thème"><option value="">Auto</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></div></nav>
+<main><h1>Ce qui m’attend</h1><div id="mur"></div><div id="projets"></div></main>
+<div id="avis" role="status" hidden><span></span><button class="b" type="button">Annuler</button></div>
+<script>
+// Maquette de référence : tickets fictifs, rien n'est enregistré.
+const projets=[
+ {cle:'DND',nom:'DnDApp',c:'orange',fait:14,total:22,cours:['Ajouter les dons de niveau 4','6 min'],suite:'Partager une fiche par QR code',reste:4},
+ {cle:'FIC',nom:'FicsitOs',c:'jaune',fait:3,total:11,cours:['Lister les capteurs du jeu','31 min'],suite:'Choisir les polices d’écran',reste:4},
+ {cle:'MCP',nom:'MCP Satisfactory',c:'bleu',fait:9,total:12,suite:'Documenter les erreurs Lua',reste:1},
+ {cle:'AFF',nom:'AfficheMartine',c:'lilas',fait:5,total:5}];
+const tickets=[
+ {id:'DND-7K2F',titre:'Exporter la fiche de personnage en PDF',age:'12 min',fait:['Bouton « Exporter en PDF » ajouté au menu','Mise en page A4 sur deux pages, sorts compris','42 tests passent, dont 6 nouveaux']},
+ {id:'MCP-3QX9',titre:'Reprendre la connexion après une coupure du jeu',age:'48 min',fait:['Nouvel essai toutes les cinq secondes','Commande en cours conservée pendant la coupure','18 tests passent, dont 3 nouveaux']},
+ {id:'DND-M4T8',titre:'Suivre le thème clair ou sombre du téléphone',age:'2 h',fait:['Réglage « Automatique » ajouté','Contrastes vérifiés sur les deux thèmes']},
+ {id:'FIC-2HB6',titre:'Rédiger le cahier des charges de la supervision',age:'hier',fait:['Six écrans décrits','Deux points ouverts signalés en fin de document']},
+ {id:'FIC-9RW3',titre:'Quelle taille d’écran viser en premier ?',age:'3 h',bloque:true,question:'Le grand écran affiche tout mais coûte plus cher à construire en jeu. Le petit oblige à découper la supervision en pages.'}];
+const $=s=>document.querySelector(s),mur=$('#mur'),proj=t=>projets.find(p=>t.id.startsWith(p.cle));let minuteur,annuler;
+const saisie=(id,texte,bouton)=>`<div><label for="${id}">${texte}</label><textarea id="${id}"></textarea><p class="erreur" role="alert"></p></div><div class="actions"><button class="b plein" data-a="envoyer">${bouton}</button>`;
+const actions=`<div class="actions"><button class="b plein" data-a="valider">Valider</button><button class="b" data-a="renvoyer">Renvoyer à l’agent</button></div>`;
+const zone=t=>t.bloque?`<p>${t.question}</p>${saisie('r-'+t.id,'Ta réponse','Répondre')}</div>`:`<ul>${t.fait.map(x=>`<li>${x}</li>`).join('')}</ul>${actions}`;
+function panneau(t){const e=document.createElement('article');e.className='t'+(t.titre.length>40?' long':'');e.dataset.id=t.id;e.style.setProperty('--c',`var(--${proj(t).c})`);
+ e.innerHTML=`<p class="meta"><span>${t.id}</span><span>${t.age}</span></p><h2><button type="button" aria-expanded="false">${t.titre}</button></h2><div class="detail">${zone(t)}</div><p class="statut">${t.bloque?'Bloqué, à toi de répondre':'À valider'}</p>`;return e}
+function ouvrir(e,focus){mur.querySelectorAll('.t').forEach(x=>{const o=x===e;x.classList.toggle('ouvert',o);x.querySelector('h2 button').setAttribute('aria-expanded',o);x.querySelector('.meta span').textContent=x.dataset.id+(o?', '+proj(tickets.find(t=>t.id==x.dataset.id)).nom:'')});if(focus)e.querySelector('h2 button').focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}
+function dessinerProjets(){$('#projets').innerHTML=projets.map(p=>`<section class="p" style="--c:var(--${p.c})"><h2>${p.nom}<span>${p.fait}/${p.total}</span></h2><div class="piste"><i style="width:${p.fait/p.total*100}%"></i></div>${p.cours?`<p><b>${p.cours[0]}</b><span>${p.cours[1]}</span></p>`:''}${p.suite?`<p>${p.suite}<span>à faire</span></p><p>${p.reste} autre${p.reste>1?'s':''} à faire</p>`:'<p>Tout est terminé.</p>'}</section>`).join('')}
+function vide(){if(!mur.querySelector('.t:not(.parti)')&&!$('#vide'))mur.insertAdjacentHTML('beforeend','<div id="vide"><h2>Plus rien ne t’attend</h2><p>Les tickets rendus par les agents apparaîtront ici.</p></div>')}
+function sortir(e,texte,valide){const t=tickets.find(t=>t.id==e.dataset.id),p=proj(t),suivant=e.nextElementSibling||e.previousElementSibling;if(valide)p.fait++;dessinerProjets();e.classList.remove('ouvert');e.classList.add('parti');e.inert=true;if(suivant)ouvrir(suivant,true);
+ setTimeout(()=>{if(e.classList.contains('parti'))e.hidden=true;e.style.display=e.classList.contains('parti')?'none':'';vide()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:290);
+ $('#avis span').textContent=texte;$('#avis').hidden=false;clearTimeout(minuteur);minuteur=setTimeout(()=>$('#avis').hidden=true,8000);
+ annuler=()=>{if(valide)p.fait--;dessinerProjets();$('#vide')?.remove();e.hidden=false;e.style.display='';e.inert=false;e.classList.remove('parti');ouvrir(e,true);$('#avis').hidden=true}}
+mur.append(...tickets.map(panneau));dessinerProjets();ouvrir(mur.firstElementChild);scrollTo(0,0);
+mur.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const e=b.closest('.t'),t=tickets.find(t=>t.id==e.dataset.id),a=b.dataset.a;
+ if(!a)return ouvrir(e);
+ if(a=='valider')return sortir(e,`${t.id} validé`,true);
+ if(a=='renvoyer'){e.querySelector('.actions').outerHTML=saisie('r-'+t.id,'Que doit corriger l’agent ?','Renvoyer')+'<button class="b" data-a="retour">Retour</button></div>';return e.querySelector('textarea').focus()}
+ if(a=='retour'){e.querySelector('.detail').innerHTML=zone(t);return e.querySelector('[data-a=renvoyer]').focus()}
+ const z=e.querySelector('textarea');if(!z.value.trim()){e.querySelector('.erreur').textContent='Écris un message pour que l’agent sache quoi faire.';return z.focus()}
+ sortir(e,t.bloque?`Réponse envoyée pour ${t.id}`:`${t.id} renvoyé à l’agent`)});
+$('#avis button').addEventListener('click',()=>annuler());
+const th=$('#theme');th.addEventListener('change',()=>document.documentElement.dataset.theme=th.value);if(location.hash=='#sombre'||location.hash=='#clair'){th.value=location.hash.slice(1);document.documentElement.dataset.theme=th.value}
+</script>
+</body>
+</html>
