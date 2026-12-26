@@ -41,7 +41,7 @@ Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne
 
 ## Evidence on Hand
 
-Projets réels du PC : DnDApp, FicsitOs, MCPSatisfactoryComputerNetwork, AfficheMartine. Aucun ticket réel n'existe encore ; les tickets montrés dans les maquettes sont fictifs.
+Projets réels du PC : DnDApp, FicsitOs, MCPSatisfactoryComputerNetwork, AfficheMartine. Leurs vrais tickets sont dans leurs dossiers `.tickets/` ; ceux montrés dans la maquette sont fictifs.
 
 ## Product Principles
 

@@ -33,7 +33,4 @@ npm test
 
 ## Designs et restitutions
 
-Ils se consultent en artefacts Claude ; leurs sources sont dans `docs/`.
-
-- [Maquette de l'accueil](https://claude.ai/artifact/P6VnaLizEAFShYAed8wQmX) : `docs/maquettes/`
-- [Cadrage et direction artistique](https://claude.ai/artifact/VakJnn6YkLjYfnCXQZ7rPX) : `docs/restitutions/`
+Tout est dans un seul artefact Claude, public : [Gestion Projet Claude](https://claude.ai/artifact/VakJnn6YkLjYfnCXQZ7rPX). Ses sources sont dans `docs/artefact/`, publiées telles quelles.

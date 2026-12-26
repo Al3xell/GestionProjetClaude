@@ -75,7 +75,7 @@ components:
 
 # Design System: Gestion Projet Claude
 
-Relevé sur la maquette `docs/maquettes/accueil.html`, choisie par l'utilisateur sous le nom « Grands panneaux ». À relever de nouveau quand l'application existera.
+Relevé sur la maquette `docs/artefact/maquette.html`, choisie par l'utilisateur sous le nom « Grands panneaux ». À relever de nouveau quand l'application existera.
 
 ## Overview
 
@@ -123,7 +123,7 @@ Seuls les titres de ticket sont resserrés (largeur 80 %). Titres équilibrés a
 ## Layout
 
 - Navigation horizontale en haut (64px), sans barre latérale.
-- Le mur occupe la hauteur disponible, entre 500 et 720px. Panneau ouvert : 596px ; les autres se partagent le reste, 186px au minimum, puis la rangée défile.
+- Le mur occupe la hauteur disponible, entre 500 et 720px. Panneau ouvert : 43 % de la largeur, entre 420 et 596px ; les autres se partagent le reste, 176px au minimum, puis la rangée défile.
 - Fiches de projet dessous, en grille de colonnes d'au moins 270px.
 - Sous 760px, les panneaux s'empilent et prennent leur hauteur naturelle.
 
