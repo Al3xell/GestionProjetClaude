@@ -1,6 +1,6 @@
 # Architecture
 
-État : la découverte, la règle commune, le stockage et le serveur MCP sont codés. L'interface web reste à faire.
+Le travail restant est dans les tickets : `npm run gpc -- tickets GES`.
 
 ```
 Agent Claude <-- MCP (stdio) --+
@@ -82,10 +82,3 @@ Adopter un projet ajoute deux fichiers :
 Installé une fois au niveau de l'utilisateur, il sert tous les projets : Claude Code lui donne le projet ouvert par `CLAUDE_PROJECT_DIR`. Dans un projet non adopté, il répond de continuer sans ticket.
 
 Outils : `list_tickets`, `get_ticket`, `create_ticket`, `edit_ticket`, `start_ticket`, `submit_ticket`, `block_ticket`, `comment_ticket`.
-
-## Étapes
-
-1. Découverte, règle commune, stockage, serveur MCP (fait)
-2. Adoption des projets et reprise des anciens suivis
-3. Interface : accueil, projet, ticket
-4. Synchronisation git assistée, puis serveur central si besoin
