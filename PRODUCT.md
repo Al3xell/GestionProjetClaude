@@ -1,0 +1,50 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Web local, choisi par l'utilisateur, extensible plus tard. Délégué : Node 22, TypeScript, interface React servie sur localhost, serveur MCP pour les agents.
+
+## Users
+
+Une seule personne, qui développe plusieurs projets avec Claude Code sur son PC et veut pouvoir les reprendre depuis un autre ordinateur. Utilisateurs secondaires : les agents Claude de chaque projet, qui lisent et mettent à jour les tickets par des outils, pas par l'interface.
+
+## Product Purpose
+
+Découvrir les projets Claude présents sur le PC, tracer leur travail en tickets et afficher l'avancement. C'est réussi quand on sait en ouvrant l'application ce qui attend une décision, sans rouvrir chaque projet.
+
+## Positioning
+
+Les agents font avancer les tickets eux-mêmes depuis leur session ; la personne valide.
+
+## Operating Context
+
+- Plusieurs projets hétérogènes, avec ou sans git, avec ou sans dépôt distant.
+- Claude Code garde l'historique des sessions dans `~/.claude/projects` et la liste des projets dans `~/.claude.json`.
+- Jira sert de référence fonctionnelle : tickets, statuts, tableau, priorités.
+
+## Capabilities and Constraints
+
+- Découverte automatique des projets Claude du PC.
+- Tickets stockés dans chaque projet, versionnés avec son code. Le passage à un serveur central doit rester possible sans réécrire l'application.
+- Les agents créent des tickets et les avancent jusqu'à « À valider ». Seul l'utilisateur les passe en « Terminé ».
+- Premier écran : ce qui attend l'utilisateur (tickets à valider, agents bloqués) tous projets confondus, puis l'avancement par projet.
+- Statuts : À faire, En cours, Bloqué, À valider, Terminé.
+- Interface en français.
+- À décider : nom du produit (« Gestion Projet Claude » est provisoire), date et forme du serveur central.
+
+## Evidence on Hand
+
+Projets réels du PC : DnDApp, FicsitOs, MCPSatisfactoryComputerNetwork, AfficheMartine. Aucun ticket réel n'existe encore ; les tickets montrés dans les maquettes sont fictifs.
+
+## Product Principles
+
+1. Ce qui attend une décision passe avant tout le reste.
+2. Un agent ne valide jamais son propre travail.
+3. Les données restent lisibles et récupérables sans l'application.
+4. Aucun chemin absolu ni donnée propre à une machine dans les tickets.
