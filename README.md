@@ -40,3 +40,7 @@ npm test
 ## Designs et restitutions
 
 Tout est dans un seul artefact Claude, public : [Gestion Projet Claude](https://claude.ai/artifact/VakJnn6YkLjYfnCXQZ7rPX). Ses sources sont dans `docs/artefact/`, publiées telles quelles.
+
+## Licence
+
+[MIT](LICENSE). La police Bricolage Grotesque reste sous [SIL Open Font License](web/fonts/OFL.txt).
