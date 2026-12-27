@@ -2,7 +2,7 @@
 
 Application locale qui découvre les projets Claude du PC, trace leur travail en tickets et affiche l'avancement. Les agents Claude mettent les tickets à jour ; tu valides.
 
-Le travail restant est dans les tickets (`npm run gpc -- tickets GES`). Voir la [vérité produit](PRODUCT.md), l'[architecture](docs/ARCHITECTURE.md) et la [direction artistique](DESIGN.md).
+Ce dépôt ne contient que le code source : les tickets du projet n'y sont pas. Voir la [vérité produit](PRODUCT.md), l'[architecture](docs/ARCHITECTURE.md) et la [direction artistique](DESIGN.md).
 
 ## Utiliser
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Le travail restant est dans les tickets : `npm run gpc -- tickets GES`.
+Ce dépôt ne contient que le code source : ses propres tickets sont ignorés par git.
 
 ```
 Agent Claude <-- MCP (stdio) --+

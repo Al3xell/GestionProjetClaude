@@ -10,3 +10,4 @@ dist/
 .impeccable/config.local.json
 .claude/settings.local.json
 data/
+.tickets/
